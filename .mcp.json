@@ -3,6 +3,16 @@
     "chrome-devtools": {
       "command": "npx",
       "args": ["-y", "chrome-devtools-mcp@1.2.0"]
+    },
+    "codegraph": {
+      "command": "codegraph",
+      "args": [
+        "serve",
+        "--mcp",
+        "--path",
+        "/Users/kupzed/Code/kupzed/catatz"
+      ],
+      "tools": ["codegraph_explore"]
     }
   }
 }
