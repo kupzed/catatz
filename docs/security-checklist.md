@@ -47,7 +47,9 @@ Security headers saat ini:
 - [ ] Login/register flow sudah dites.
 - [ ] Logout membersihkan session dan redirect ke `/login`.
 - [ ] Session revocation dicek di middleware dan mewajibkan cookie `device_id` pada protected routes (mencegah bypass revocation via omission).
+- [ ] Sesi tanpa row `user_sessions` atau stale > 30 hari ditolak middleware; cleanup `user_sessions` berjalan via `pg_cron` harian.
 - [ ] Password update mewajibkan verifikasi password lama (`currentPassword` mandatory re-authentication).
+- [ ] Reset password me-revoke seluruh sesi user; ganti password me-revoke sesi perangkat lain.
 - [ ] Action AI (voice input & file parsing) memvalidasi session user aktif sebelum memanggil API eksternal.
 - [ ] Reset password email memakai callback Supabase dan Redirect URLs yang valid.
 - [ ] Google OAuth provider aktif di Supabase Dashboard sebelum flow Google dipakai.
@@ -71,7 +73,7 @@ Security headers saat ini:
 
 ## Security Notes
 
-- Function `SECURITY DEFINER` saat ini berada di schema `public`: `handle_new_user` dan `update_saldo_rekening`. Function hutang/cicilan dari migration 011 dan guard delete rekening dari migration 012 memakai `SECURITY INVOKER` dan fully qualified object names supaya operasi saldo/sisa hutang dan proteksi referensi rekening tetap mengikuti RLS user yang sedang login.
+- Function `SECURITY DEFINER` saat ini berada di schema `public`: `handle_new_user`, `update_saldo_rekening`, dan `cleanup_user_sessions` (migration `018-user-sessions-cleanup.sql`). Execute `cleanup_user_sessions` dicabut dari `PUBLIC`, `anon`, dan `authenticated` sehingga hanya dipanggil oleh owner/`pg_cron`. Function hutang/cicilan dari migration 011 dan guard delete rekening dari migration 012 memakai `SECURITY INVOKER` dan fully qualified object names supaya operasi saldo/sisa hutang dan proteksi referensi rekening tetap mengikuti RLS user yang sedang login.
 - `hutang_cicilan` memiliki policy UPDATE via parent `hutang`; pastikan edit cicilan tetap hanya dilakukan untuk row milik user.
 - Delete rekening diproteksi di Server Action dan trigger database agar transaksi, hutang/piutang, cicilan, atau template berulang tidak kehilangan referensi rekening.
 - Kolom baru `cutoff_day` dan `akumulasi_saldo` pada `user_preferences` serta tabel baru `rekap_periode_custom` (migration `014-rekap-periode.sql`) dilindungi RLS penuh dengan `(select auth.uid()) = user_id`, grant API dibatasi hanya untuk role `authenticated` (tanpa akses `anon`), dan tanpa `SECURITY DEFINER` maupun trigger database (`updated_at` dikelola di application layer).

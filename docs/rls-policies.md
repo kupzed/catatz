@@ -28,6 +28,16 @@ Catatan: Tidak ada policy INSERT untuk user biasa karena profile dibuat oleh tri
 
 Catatan: Migration `013-extend-user-preferences-formatting.sql` hanya menambah kolom formatting pada table ini; policy RLS lama tetap mencakup kolom baru.
 
+## Tabel `user_sessions`
+
+| Action | Policy Name | Rule | Description |
+|---|---|---|---|
+| SELECT | `Users can view own sessions` | `auth.uid() = user_id` | User hanya membaca sesi miliknya. |
+| INSERT | `Users can insert own sessions` | `WITH CHECK auth.uid() = user_id` | User hanya membuat sesi untuk dirinya sendiri. |
+| UPDATE | `Users can update own sessions` | `auth.uid() = user_id` | User hanya mengubah sesi miliknya (revoke/reactivate). |
+
+Catatan: Tidak ada grant `DELETE` untuk `authenticated`; penghapusan row lama hanya dilakukan function `cleanup_user_sessions` (migration `018-user-sessions-cleanup.sql`) yang berjalan via `pg_cron`. Migration 018 juga menambahkan unique index `user_sessions_user_device_uidx` pada `(user_id, device_id)`. Execute function dicabut dari `PUBLIC`, `anon`, dan `authenticated`.
+
 ## Tabel `rekening`
 
 | Action | Policy Name | Rule | Description |
@@ -125,7 +135,7 @@ Grant bukan pengganti RLS. Grant membuka akses API pada level table/schema, RLS 
 
 ## Security Notes
 
-- Function `handle_new_user` dan `update_saldo_rekening` dibuat sebagai `SECURITY DEFINER` di schema `public`. Function hutang/cicilan terbaru dari migration 011 dan trigger guard rekening dari migration 012 memakai `SECURITY INVOKER` dan fully qualified object names agar tetap mengikuti RLS user yang sedang login.
+- Function `handle_new_user`, `update_saldo_rekening`, dan `cleanup_user_sessions` (migration 018) dibuat sebagai `SECURITY DEFINER` di schema `public`. Execute `cleanup_user_sessions` dicabut dari `PUBLIC`, `anon`, dan `authenticated`. Function hutang/cicilan terbaru dari migration 011 dan trigger guard rekening dari migration 012 memakai `SECURITY INVOKER` dan fully qualified object names agar tetap mengikuti RLS user yang sedang login.
 - Kolom siklus `cutoff_day` dan `akumulasi_saldo` pada `user_preferences` serta tabel `rekap_periode_custom` dari migration `014-rekap-periode.sql` menggunakan predicate RLS `(select auth.uid()) = user_id` dengan scope role `authenticated`, tanpa trigger dan tanpa fungsi `SECURITY DEFINER`.
 - `avatars` bersifat public read. Jangan simpan gambar yang bersifat rahasia di bucket ini.
 - Pastikan semua perubahan table baru selalu mengaktifkan RLS sebelum diberi grant API.

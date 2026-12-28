@@ -1131,6 +1131,8 @@ const id: Dictionary = {
       currentSessionBadge: "Perangkat Ini",
       otherDevicesTitle: "Other Sessions",
       activeNow: "Aktif sekarang",
+      unknownOs: "OS tidak diketahui",
+      unknownBrowser: "Browser tidak diketahui",
       deviceLabel: "Perangkat",
       lastActiveLabel: "Terakhir aktif:",
       empty: "Tidak ada data sesi aktif.",

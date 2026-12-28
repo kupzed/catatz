@@ -23,6 +23,7 @@ export default defineConfig({
         "src/lib/rekap-period.ts",
         "src/lib/rekap-aggregate.ts",
         "src/lib/rekap-balance.ts",
+        "src/lib/session-policy.ts",
         ".ecc/hooks/core.mjs",
       ],
       thresholds: {

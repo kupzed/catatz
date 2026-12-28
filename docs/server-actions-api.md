@@ -98,7 +98,7 @@ Catatan: redirect reset diarahkan ke `/auth/callback?next=/reset-password` memak
 
 Lokasi: `src/actions/auth-action.ts`
 
-Deskripsi: menyimpan password baru setelah user masuk melalui callback reset password.
+Deskripsi: menyimpan password baru setelah user masuk melalui callback reset password. Jika sukses, seluruh row `user_sessions` user di-revoke, auth di-sign out, dan cookie `device_id`/`last_ping` dihapus.
 
 Input: `FormData` dengan `password` dan `confirmPassword`.
 
@@ -106,7 +106,7 @@ Output: redirect ke `/login?message=reset-success` jika sukses.
 
 Auth requirement: authenticated session dari reset-password callback.
 
-Supabase access: `supabase.auth.updateUser`, lalu `supabase.auth.signOut`.
+Supabase access: `supabase.auth.updateUser`, update `user_sessions`, lalu `supabase.auth.signOut`.
 
 ### `signInWithGoogle`
 
@@ -149,6 +149,34 @@ Auth requirement: authenticated.
 Supabase access: `supabase.auth.getUser`, `supabase.auth.getUserIdentities`, `supabase.auth.unlinkIdentity`.
 
 Revalidate: `/settings`.
+
+## Session Actions
+
+Lokasi: `src/actions/session-action.ts`
+
+Kebijakan retensi dan helper waktu: `src/lib/session-policy.ts` (`SESSION_RETENTION_DAYS = 30`, `SESSION_HEARTBEAT_INTERVAL_MS = 5 menit`).
+
+### `createSessionRecord`
+
+Deskripsi: dipanggil setelah login sukses (`signIn` dan `/auth/callback`). Memastikan cookie `device_id` ada, lalu membuat atau memperbarui/mereaktivasi row `user_sessions` untuk `(user_id, device_id)`. Menangani unique violation `23505` dengan update ulang. Tidak diekspos sebagai UI action.
+
+### `getActiveSessions`
+
+Deskripsi: mengambil row `user_sessions` milik user dengan `revoked_at IS NULL` dan `last_active_at >= cutoff 30 hari`, terurut terbaru, plus `current_device_id` dari cookie.
+
+Output: `ActionResult<{ sessions: SessionData[], current_device_id: string | null }>`.
+
+### `revokeSession`
+
+Deskripsi: menandai row `user_sessions` milik user sebagai revoked berdasarkan `sessionId`. Revalidate `/settings`.
+
+### `revokeAllOtherSessions`
+
+Deskripsi: menandai semua row aktif milik user sebagai revoked kecuali `device_id` saat ini. Revalidate `/settings`.
+
+### `pingSessionActivity`
+
+Deskripsi: memperbarui `last_active_at` row aktif milik user + `device_id` saat ini. Dipanggil client oleh `SessionActivityHeartbeat` (mount, focus/visibility, interval 5 menit) dan di-throttle cookie `last_ping` agar update DB maksimal sekali per 5 menit.
 
 ## Route Handler
 
@@ -610,7 +638,7 @@ Lokasi: `src/actions/profile-action.ts`
 | `updateProfile`  | Mengubah nama profil user.                                          | `profiles`                    |
 | `uploadAvatar`   | Upload avatar image max 2 MB (JPG/PNG/WebP only), update `profiles.avatar_url`. | Storage `avatars`, `profiles` |
 | `removeAvatar`   | Hapus semua file avatar di folder user dan set `avatar_url = null`. | Storage `avatars`, `profiles` |
-| `changePassword` | Wajib verifikasi password lama (`currentPassword` mandatory) lalu update password baru. | Supabase Auth                 |
+| `changePassword` | Wajib verifikasi password lama (`currentPassword` mandatory), update password baru, lalu revoke sesi perangkat lain (perangkat saat ini tetap aktif). | Supabase Auth, `user_sessions` |
 
 ## AI Input Actions
 

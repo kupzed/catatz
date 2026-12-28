@@ -1092,6 +1092,8 @@ export interface Dictionary {
       currentSessionBadge: string;
       otherDevicesTitle: string;
       activeNow: string;
+      unknownOs: string;
+      unknownBrowser: string;
       deviceLabel: string;
       lastActiveLabel: string;
       empty: string;
