@@ -62,11 +62,11 @@ Supabase access: `supabase.auth.signInWithPassword`.
 
 Lokasi: `src/actions/auth-action.ts`
 
-Deskripsi: logout user dan redirect ke `/login`.
+Deskripsi: logout hanya sesi perangkat saat ini (revoke row `user_sessions` perangkat ini dan `supabase.auth.signOut({ scope: "local" })`) lalu redirect ke `/login`. Sesi perangkat lain tetap aktif.
 
 Auth requirement: authenticated.
 
-Supabase access: `supabase.auth.signOut`.
+Supabase access: `supabase.auth.signOut({ scope: "local" })`.
 
 ### `getUser`
 
