@@ -279,6 +279,14 @@ Indexes:
 - `idx_user_sessions_device_id` pada `device_id`.
 - `idx_user_sessions_revoked_at` pada `revoked_at`.
 - `idx_user_sessions_last_active_at` pada `last_active_at DESC`.
+- `user_sessions_user_device_uidx` unique index pada `(user_id, device_id)` (migration `018-user-sessions-cleanup.sql`) agar satu perangkat hanya punya satu row per user.
+
+Catatan lifecycle (migration `018-user-sessions-cleanup.sql`):
+
+- Sesi dianggap aktif jika `revoked_at IS NULL` dan `last_active_at` masih dalam 30 hari terakhir.
+- Saat login pada perangkat yang sama, row yang ada di-update dan di-reaktivasi (`revoked_at = null`), bukan insert baru.
+- Function `public.cleanup_user_sessions(p_retention_days integer DEFAULT 30)` (`SECURITY DEFINER`, execute dicabut dari `PUBLIC`/`anon`/`authenticated`) me-revoke sesi stale > 30 hari dan menghapus row revoked yang lebih tua dari 30 hari.
+- Job `pg_cron` `cleanup-user-sessions` dijadwalkan harian pukul `03:00` bila ekstensi `pg_cron` aktif.
 
 ## Tabel `rekap_periode_custom`
 

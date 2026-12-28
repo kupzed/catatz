@@ -22,16 +22,22 @@ Provider yang terlihat di codebase:
 - `src/configs/supabase/middleware.ts`
 - `src/proxy.ts`
 - `src/app/(dashboard)/layout.tsx`
+- `src/actions/session-action.ts`
+- `src/lib/session-policy.ts`
+- `src/components/common/session-activity-heartbeat.tsx`
 - `src/migrations/001-profiles.sql`
+- `src/migrations/010-user-sessions.sql`
+- `src/migrations/018-user-sessions-cleanup.sql`
 
 ## Login Flow
 
 1. User membuka `/login`.
 2. Form memanggil Server Action `signIn`.
 3. `signIn` memanggil `supabase.auth.signInWithPassword({ email, password })`.
-4. Jika berhasil, action menjalankan `revalidatePath("/", "layout")`.
-5. User diarahkan ke `/transactions`.
-6. Session disimpan melalui mekanisme cookie Supabase SSR.
+4. Jika berhasil, `signIn` memanggil `createSessionRecord(user.id)` untuk mencatat/mereaktivasi row `user_sessions` perangkat (satu row per `user_id + device_id`) dan memastikan cookie `device_id` ada.
+5. Action menjalankan `revalidatePath("/", "layout")`.
+6. User diarahkan ke `/transactions`.
+7. Session disimpan melalui mekanisme cookie Supabase SSR.
 
 ## Google OAuth Login/Register Flow
 
@@ -58,10 +64,12 @@ Jika user email/password sudah ada dan user masuk via Google dengan email terver
 
 ## Logout Flow
 
-1. User memilih keluar dari menu akun/sidebar.
-2. Server Action `signOut` memanggil `supabase.auth.signOut()`.
+1. User memilih keluar dari menu akun/sidebar atau section Logout di Settings.
+2. Server Action `signOut` menandai row `user_sessions` perangkat ini sebagai revoked (`revoked_at`), memanggil `supabase.auth.signOut({ scope: "local" })` agar hanya sesi Supabase perangkat ini yang diakhiri tanpa mengakhiri sesi perangkat lain, lalu menghapus cookie `device_id` dan `last_ping`.
 3. Layout di-revalidate.
 4. User diarahkan ke `/login`.
+
+Catatan: `scope: "local"` wajib dipakai karena default Supabase `signOut()` adalah `global` yang mengakhiri seluruh sesi user di semua perangkat. Untuk mengakhiri sesi perangkat lain secara terarah, gunakan `revokeSession` atau `revokeAllOtherSessions`.
 
 Ada juga `useAuthStore` di `src/stores/auth-store.ts` yang memiliki method `signOut` client-side, tetapi flow sidebar memakai Server Action `signOut`.
 
@@ -127,7 +135,10 @@ Protected route rule:
 Behavior:
 
 - Protected route tanpa user -> redirect `/login`.
-- Protected route dengan user wajib menyertakan cookie `device_id`. Jika cookie tidak ada atau session di `user_sessions` memiliki `revoked_at` tidak null, session dianggap revoked, cookies auth dibersihkan, dan request dialihkan ke `/login?message=session-revoked`.
+- Protected route dengan user wajib menyertakan cookie `device_id` dan row `user_sessions` yang cocok. Jika cookie atau row tidak ada, `revoked_at` tidak null, atau `last_active_at` sudah lebih dari 30 hari (stale), session dianggap revoked, cookies auth/`device_id`/`last_ping` dibersihkan, dan request dialihkan ke `/login?message=session-revoked`.
+- `device_id` disimpan sebagai cookie httpOnly 1 tahun dengan `path: "/"`. Sesi login pada perangkat yang sama meng-update row yang sama (tidak menumpuk); jika row sudah revoked, row di-reaktivasi saat login ulang.
+- Aktivitas sesi diperbarui oleh `SessionActivityHeartbeat` di dashboard layout yang memanggil `pingSessionActivity()` saat mount, focus/visibility kembali, dan setiap 5 menit (cookie `last_ping` membatasi update DB maksimal sekali per 5 menit).
+- `updatePassword` (reset password) me-revoke seluruh row `user_sessions` user dan menghapus cookie device. `changePassword` dari Settings me-revoke sesi perangkat lain dan mempertahankan perangkat saat ini.
 - Auth page dengan user -> redirect `/`.
 - `/auth/callback` tetap public agar auth code Supabase bisa ditukar menjadi session.
 - Jika `/login` atau `/register` menerima query `code`, middleware mengalihkan request ke `/auth/callback` dengan query yang sama. Ini safety net untuk konfigurasi Supabase yang masih mengirim auth code ke halaman auth.

@@ -168,6 +168,21 @@ export async function changePassword(values: { currentPassword: string, newPassw
     return { success: false, error: error.message };
   }
 
+  // Revoke other devices after a password change; keep the current device active.
+  const cookieStore = await cookies();
+  const currentDeviceId = cookieStore.get("device_id")?.value;
+  let revokeQuery = supabase
+    .from("user_sessions")
+    .update({ revoked_at: new Date().toISOString() })
+    .eq("user_id", user.id)
+    .is("revoked_at", null);
+
+  if (currentDeviceId) {
+    revokeQuery = revokeQuery.neq("device_id", currentDeviceId);
+  }
+
+  await revokeQuery;
+
   return { success: true, message: dict.actions.profile.passwordUpdated };
 }
 

@@ -48,7 +48,7 @@ Seluruh implementasi fitur **Settings & Authentication** telah berhasil dirampun
 Tidak ada perbaikan besar yang diwajibkan saat ini. Berikut adalah ruang untuk peningkatan seiring membesarnya skala proyek:
 1. **Peningkatan Geolocation**: `x-forwarded-for` terkadang hanya menangkap lokasi *Cloudflare* atau penyedia ISP nasional. Sangat disarankan menambahkan API ringan seperti `ipinfo.io` (via edge function) jika penandaan _Country/City_ sangat dibutuhkan.
 2. **Sinkronisasi Tema**: Tema "System" bekerja pada *level browser client-side*. Membutuhkan teknik injeksi *script* sebelum _hydration_ di HTML `<head>` jika muncul isu *FOUC (Flash of Unstyled Content)*.
-3. **Penyimpanan Sesi (Garbage Collection)**: Tabel `user_sessions` berpotensi menumpuk di masa depan. Rekomendasi saya, buatlah *Supabase pg_cron job* yang dijalankan 1 bulan sekali untuk membersihkan (*HARD DELETE*) sesi yang sudah di-*revoke* lebih dari 30 hari.
+3. **Penyimpanan Sesi (Garbage Collection)**: *Implemented* di migration `018-user-sessions-cleanup.sql` (2026-12-28) — job `pg_cron` harian `cleanup-user-sessions` menjalankan `public.cleanup_user_sessions(30)` untuk me-revoke sesi stale > 30 hari dan menghapus row revoked > 30 hari, ditambah unique index per `(user_id, device_id)`. Deteksi sesi stale juga di-enforce di middleware dan `getActiveSessions` (lihat `docs/supabase-auth.md`).
 
 ## 6. Checklist Sebelum Production Deploy
 Pastikan poin-poin ini dicentang ketika aplikasi siap *Go-Live*:

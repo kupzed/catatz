@@ -8,6 +8,7 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 import DashboardBreadcrumb from "./_components/dashboard-breadcrumb";
+import { SessionActivityHeartbeat } from "@/components/common/session-activity-heartbeat";
 import { createClient } from "@/configs/supabase/server";
 import { redirect } from "next/navigation";
 import { SystemPreferenceProvider } from "@/providers/system-preference-provider";
@@ -61,6 +62,7 @@ export default async function DashboardLayout({
   return (
     <SystemPreferenceProvider initialPreferences={systemPreferences}>
       <DictionaryProvider locale={locale} dict={dict}>
+        <SessionActivityHeartbeat />
         <SidebarProvider>
           <AppSidebar user={sidebarUser} />
           <SidebarInset className="overflow-x-clip">

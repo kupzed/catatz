@@ -24,10 +24,11 @@ Migration project berada di `src/migrations`.
 | `015-hutang-piutang-revamp.sql` | Merelaksasi `total_pinjaman` agar bisa 0 saat create kontak pihak, menambah kolom `jenis_transaksi` pada `hutang_cicilan` dan `is_lunas_manual` pada `hutang`, serta menyempurnakan trigger saldo dan sisa hutang untuk fleksibilitas pembayaran lebih. | Active |
 | `016-user-owned-categories.sql` | Mengalihkan kategori sistem menjadi user-owned (per-user), re-mapping relasi transaksi/budget/recurring, auto-seed kategori pada registrasi baru, dan update RLS policy. | Pending Apply |
 | `017-user-preferences-language.sql` | Menambahkan kolom `language` ('id' atau 'en') pada `user_preferences` untuk mendukung preferensi bahasa (i18n). | Active |
+| `018-user-sessions-cleanup.sql` | Dedupe sesi per `user_id + device_id`, unique index, revoke sesi stale > 30 hari, cleanup function `cleanup_user_sessions`, dan jadwal harian `pg_cron`. | Active |
 
 ## Catatan Urutan
 
-File migration yang ada saat ini berurutan dari `001` sampai `017` di `src/migrations`. Migration `016-user-owned-categories.sql` mengalihkan kategori sistem menjadi per-user secara additive dan safe untuk data existing, sedangkan `017-user-preferences-language.sql` menambahkan kolom preferensi bahasa secara additive.
+File migration yang ada saat ini berurutan dari `001` sampai `018` di `src/migrations`. Migration `016-user-owned-categories.sql` mengalihkan kategori sistem menjadi per-user secara additive dan safe untuk data existing, sedangkan `017-user-preferences-language.sql` menambahkan kolom preferensi bahasa secara additive. Migration `018-user-sessions-cleanup.sql` membersihkan duplikat sesi lama dan menambahkan unique index serta cleanup otomatis.
 
 Jangan menjalankan migration otomatis hanya berdasarkan asumsi nomor file tanpa review. Pastikan urutan eksekusi sesuai riwayat production/staging yang sebenarnya.
 

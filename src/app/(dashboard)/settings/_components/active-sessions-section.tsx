@@ -146,13 +146,15 @@ export function ActiveSessionsSection() {
                     </div>
                     <div className="min-w-0">
                       <p className="text-sm font-medium text-foreground leading-tight truncate">
-                        {currentSession.os || "Unknown OS"} •{" "}
-                        {currentSession.browser || "Unknown Browser"}
+                        {currentSession.os || dict.settings.sessions.unknownOs} •{" "}
+                        {currentSession.browser || dict.settings.sessions.unknownBrowser}
                       </p>
-                      <p className="text-xs text-muted-foreground mt-0.5 truncate flex items-center gap-1">
-                        <Globe className="w-3 h-3" />
-                        {currentSession.location || "Indonesia"}
-                      </p>
+                      {currentSession.location && (
+                        <p className="text-xs text-muted-foreground mt-0.5 truncate flex items-center gap-1">
+                          <Globe className="w-3 h-3" />
+                          {currentSession.location}
+                        </p>
+                      )}
                     </div>
                   </div>
                   <div className="shrink-0 text-xs font-medium text-semantic-up bg-semantic-up/10 px-2.5 py-0.5 rounded-full">
@@ -169,7 +171,7 @@ export function ActiveSessionsSection() {
                   <h3 className="text-sm font-medium text-foreground">
                     {dict.settings.sessions.otherDevicesTitle}
                   </h3>
-                  {otherSessions.length > 1 && (
+                  {otherSessions.length > 0 && (
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
                         <Button
@@ -221,8 +223,8 @@ export function ActiveSessionsSection() {
                         </div>
                         <div className="min-w-0">
                           <p className="text-sm font-medium leading-tight truncate">
-                            {session.os || "Unknown OS"} •{" "}
-                            {session.browser || "Unknown Browser"}
+                            {session.os || dict.settings.sessions.unknownOs} •{" "}
+                            {session.browser || dict.settings.sessions.unknownBrowser}
                           </p>
                           <p className="text-xs text-muted-foreground mt-0.5 truncate">
                             {dict.settings.sessions.lastActiveLabel}{" "}
