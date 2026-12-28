@@ -64,10 +64,12 @@ Jika user email/password sudah ada dan user masuk via Google dengan email terver
 
 ## Logout Flow
 
-1. User memilih keluar dari menu akun/sidebar.
-2. Server Action `signOut` menandai row `user_sessions` perangkat ini sebagai revoked (`revoked_at`), memanggil `supabase.auth.signOut()`, lalu menghapus cookie `device_id` dan `last_ping`.
+1. User memilih keluar dari menu akun/sidebar atau section Logout di Settings.
+2. Server Action `signOut` menandai row `user_sessions` perangkat ini sebagai revoked (`revoked_at`), memanggil `supabase.auth.signOut({ scope: "local" })` agar hanya sesi Supabase perangkat ini yang diakhiri tanpa mengakhiri sesi perangkat lain, lalu menghapus cookie `device_id` dan `last_ping`.
 3. Layout di-revalidate.
 4. User diarahkan ke `/login`.
+
+Catatan: `scope: "local"` wajib dipakai karena default Supabase `signOut()` adalah `global` yang mengakhiri seluruh sesi user di semua perangkat. Untuk mengakhiri sesi perangkat lain secara terarah, gunakan `revokeSession` atau `revokeAllOtherSessions`.
 
 Ada juga `useAuthStore` di `src/stores/auth-store.ts` yang memiliki method `signOut` client-side, tetapi flow sidebar memakai Server Action `signOut`.
 

@@ -196,7 +196,8 @@ export async function signOut() {
       .is("revoked_at", null);
   }
 
-  await supabase.auth.signOut();
+  // Scope "local" hanya mengakhiri sesi perangkat ini, bukan seluruh sesi Supabase user.
+  await supabase.auth.signOut({ scope: "local" });
   
   // Clean up device_id cookie
   cookieStore.delete("device_id");

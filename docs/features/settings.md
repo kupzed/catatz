@@ -88,6 +88,7 @@ Settings page mengambil user dan profile dari Supabase server client:
 - `last_active_at` diperbarui oleh heartbeat dashboard (mount, focus/visibility, dan interval 5 menit) dengan throttle cookie `last_ping`.
 - Sesi stale > 30 hari ditolak middleware dan tidak ditampilkan; row revoked > 30 hari dihapus oleh function `cleanup_user_sessions` via `pg_cron` harian.
 - Tombol Logout All tampil selama ada minimal satu sesi perangkat lain.
+- Tombol Logout (sidebar dan section Logout di Settings) hanya mengakhiri sesi perangkat saat ini memakai `supabase.auth.signOut({ scope: "local" })`; sesi perangkat lain tidak ikut ter-revoke.
 - Connected Account memakai Supabase Auth identities aktual, bukan hanya `app_metadata.providers`.
 - Tombol Hubungkan Google memakai `linkIdentity` dan callback hanya menerima link jika email Google sama dengan email utama user.
 - Tombol Putuskan Google hanya tersedia jika user masih punya metode login lain.
