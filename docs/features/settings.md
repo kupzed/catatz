@@ -23,6 +23,9 @@ Settings mengelola profil, avatar, preferensi sistem, akun Google terhubung, pas
 - Connected account section: `src/app/(dashboard)/settings/_components/connected-account-section.tsx`
 - Password section: `src/app/(dashboard)/settings/_components/password-section.tsx`
 - Active sessions section: `src/app/(dashboard)/settings/_components/active-sessions-section.tsx`
+- Session actions: `src/actions/session-action.ts`
+- Session policy helper: `src/lib/session-policy.ts`
+- Session heartbeat: `src/components/common/session-activity-heartbeat.tsx`
 - Export section: `src/app/(dashboard)/settings/_components/export-section.tsx`
 - Profile actions: `src/actions/profile-action.ts`
 - Preference actions: `src/actions/preference-action.ts`
@@ -51,6 +54,7 @@ Settings page mengambil user dan profile dari Supabase server client:
 
 - `profiles`
 - `user_preferences`
+- `user_sessions`
 - Storage bucket `avatars`
 - `profiles`, `user_preferences`, `rekening`, `kategori`, `transaksi`, `hutang`, `hutang_cicilan`, `budget`, `rekap_periode_custom` untuk Export Data Akun (JSON)
 
@@ -64,6 +68,10 @@ Settings page mengambil user dan profile dari Supabase server client:
 - `changePassword`
 - `linkGoogleIdentity`
 - `unlinkGoogleIdentity`
+- `getActiveSessions`
+- `revokeSession`
+- `revokeAllOtherSessions`
+- `pingSessionActivity`
 - `getAccountExportSummary`
 - `getAccountExportData`
 
@@ -74,6 +82,12 @@ Settings page mengambil user dan profile dari Supabase server client:
 - Avatar disimpan di bucket `avatars` dengan path `{user.id}/avatar.{ext}`.
 - Password baru minimal 8 karakter dan harus sama dengan konfirmasi.
 - Password lama diverifikasi sebelum `updateUser`.
+- `changePassword` me-revoke sesi perangkat lain setelah password berhasil diubah; perangkat saat ini tetap aktif.
+- Reset password (`updatePassword`) me-revoke seluruh sesi user dan menghapus cookie `device_id`/`last_ping`.
+- Active Sessions menyimpan satu row per `(user_id, device_id)`. Sesi hanya aktif jika `revoked_at IS NULL` dan `last_active_at` masih dalam 30 hari terakhir.
+- `last_active_at` diperbarui oleh heartbeat dashboard (mount, focus/visibility, dan interval 5 menit) dengan throttle cookie `last_ping`.
+- Sesi stale > 30 hari ditolak middleware dan tidak ditampilkan; row revoked > 30 hari dihapus oleh function `cleanup_user_sessions` via `pg_cron` harian.
+- Tombol Logout All tampil selama ada minimal satu sesi perangkat lain.
 - Connected Account memakai Supabase Auth identities aktual, bukan hanya `app_metadata.providers`.
 - Tombol Hubungkan Google memakai `linkIdentity` dan callback hanya menerima link jika email Google sama dengan email utama user.
 - Tombol Putuskan Google hanya tersedia jika user masih punya metode login lain.
@@ -105,3 +119,4 @@ Settings page mengambil user dan profile dari Supabase server client:
 
 - Pertimbangkan validasi MIME/extension avatar server-side yang lebih ketat jika security requirement naik.
 - Pastikan konfigurasi Supabase Manual Linking aktif sebelum QA Connected Account.
+- Pastikan ekstensi `pg_cron` aktif di Supabase production agar job `cleanup-user-sessions` dari migration `018` berjalan; verifikasi lewat `SELECT * FROM cron.job WHERE jobname = 'cleanup-user-sessions';`.

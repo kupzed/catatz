@@ -269,14 +269,28 @@ export async function updatePassword(
     return { success: false, error: dict.errors.validation.passwordMinLength };
   }
 
-  const { error } = await supabase.auth.updateUser({ password });
+  const { data: updateData, error } = await supabase.auth.updateUser({
+    password,
+  });
 
   if (error) {
     return { success: false, error: error.message };
   }
 
+  // Revoke all tracked sessions after a password reset.
+  if (updateData.user) {
+    await supabase
+      .from("user_sessions")
+      .update({ revoked_at: new Date().toISOString() })
+      .eq("user_id", updateData.user.id)
+      .is("revoked_at", null);
+  }
+
   // Sign out the user after resetting password so they must log in again
   await supabase.auth.signOut();
+  const cookieStore = await cookies();
+  cookieStore.delete("device_id");
+  cookieStore.delete("last_ping");
   revalidatePath("/", "layout");
   redirect("/login?message=reset-success");
 }

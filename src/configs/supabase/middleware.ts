@@ -1,6 +1,7 @@
 import { createServerClient } from '@supabase/ssr';
 import { type NextRequest, NextResponse } from 'next/server';
 import { environment } from '../environment';
+import { isSessionStale } from '../../lib/session-policy';
 
 function revokeSessionAndRedirect(request: NextRequest): NextResponse {
   const response = NextResponse.redirect(
@@ -8,7 +9,7 @@ function revokeSessionAndRedirect(request: NextRequest): NextResponse {
   );
   const allCookies = request.cookies.getAll();
   allCookies.forEach(({ name }) => {
-    if (name.startsWith("sb-") || name === "device_id") {
+    if (name.startsWith("sb-") || name === "device_id" || name === "last_ping") {
       response.cookies.delete(name);
     }
   });
@@ -86,15 +87,20 @@ export async function updateSession(request: NextRequest) {
 
     const { data: sessionData } = await supabase
       .from("user_sessions")
-      .select("revoked_at")
+      .select("revoked_at, last_active_at, created_at")
       .eq("device_id", deviceId)
       .eq("user_id", user.id)
-      .order("created_at", { ascending: false })
+      .order("revoked_at", { ascending: true, nullsFirst: true })
+      .order("last_active_at", { ascending: false })
       .limit(1)
       .maybeSingle();
 
-    if (sessionData && sessionData.revoked_at !== null) {
-      // Hapus cookie sesi karena telah di-revoke
+    if (
+      !sessionData ||
+      sessionData.revoked_at !== null ||
+      isSessionStale(sessionData.last_active_at, sessionData.created_at)
+    ) {
+      // Hapus cookie sesi karena telah di-revoke atau kedaluwarsa
       return revokeSessionAndRedirect(request);
     }
   }

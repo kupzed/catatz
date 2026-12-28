@@ -1128,6 +1128,8 @@ const en: Dictionary = {
       currentSessionBadge: "This Device",
       otherDevicesTitle: "Other Sessions",
       activeNow: "Active now",
+      unknownOs: "Unknown OS",
+      unknownBrowser: "Unknown Browser",
       deviceLabel: "Device",
       lastActiveLabel: "Last active:",
       empty: "No active session data.",
