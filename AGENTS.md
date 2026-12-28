@@ -121,8 +121,11 @@ Sebelum mengubah file:
 
 1. Cek `git status --short`.
 2. Baca file terkait, termasuk dokumentasi yang relevan di `docs/`.
-3. Identifikasi apakah task menyentuh fitur, database, auth, env, deployment, PWA, security, struktur folder, **atau UI/styling**.
-4. **Jika task menyentuh UI/styling**: baca seksi yang relevan di `DESIGN.md` dan `docs/frontend-guidelines.md` sebelum mulai.
+3. Jangan menebak struktur, perilaku kode, atau skema database — periksa source code, `src/migrations`, dan `docs/database-schema.md`.
+4. Identifikasi apakah task menyentuh fitur, database, auth, env, deployment, PWA, security, struktur folder, **atau UI/styling**.
+5. **Jika task menyentuh UI/styling**: baca seksi yang relevan di `DESIGN.md` dan `docs/frontend-guidelines.md` sebelum mulai.
+6. Untuk task kompleks: tulis rencana singkat (file yang akan diubah, migration/route/Server Action, test) sebelum menulis kode.
+7. Jika requirement ambigu atau berdampak besar (perubahan schema, dependency baru, alur transaksi/saldo, auth/RLS, perubahan perilaku publik), tanya dulu — jangan berasumsi.
 
 Saat mengubah file:
 
@@ -130,8 +133,9 @@ Saat mengubah file:
 - **Untuk UI: ikuti Design Contract di atas.**
 - Jangan ubah routing yang sudah ada kecuali user meminta eksplisit.
 - Jangan menambah dependency baru tanpa alasan kuat dan persetujuan user.
+- Jangan menghapus/mengubah implementasi yang sudah berjalan tanpa alasan teknis yang disebutkan.
 - Jangan mengubah migration lama yang sudah dianggap production.
-- Jika perlu perubahan database, buat migration baru di `src/migrations`.
+- Jika perlu perubahan database, buat migration baru di `src/migrations` (additive dan backward-compatible).
 - Jangan membuat commit Git otomatis kecuali user meminta eksplisit.
 
 Sebelum final response:
@@ -140,6 +144,25 @@ Sebelum final response:
 2. Jalankan validasi yang relevan dengan perubahan.
 3. Pisahkan kegagalan yang berasal dari perubahan baru dan debt lama repo.
 4. Siapkan suggested Conventional Commit message lengkap dengan subject dan body teknis.
+
+## Scope Guard (Batasan Wewenang Agen)
+
+| Tindakan Operasional | Status Wewenang |
+| --- | --- |
+| Membaca, menganalisis, dan mencari file di workspace | ✅ Mandiri |
+| Menulis/mengubah kode aplikasi (halaman, komponen, Server Action, API Route, helper) | ✅ Mandiri — wajib ikuti Design Contract dan i18n |
+| Membuat migration baru yang additive di `src/migrations` | ✅ Mandiri — wajib catat di `docs/database-schema.md`, `docs/database-migrations.md`, dan `docs/rls-policies.md` |
+| Menulis/menjalankan test dan memperbaiki kegagalan akibat perubahan sendiri | ✅ Mandiri |
+| Memperbarui dokumentasi di `docs/` dan `README.md` | ✅ Mandiri |
+| Menambah atau menghapus dependency (`npm install` / `npm uninstall`) | ❌ Butuh konfirmasi eksplisit |
+| Mengubah atau me-rollback migration lama (`src/migrations/001-*.sql` s/d `014-*.sql`) | 🛑 Dilarang keras |
+| Menghapus file, folder struktural, atau route yang sudah disepakati | ❌ Butuh konfirmasi eksplisit |
+| Mengubah routing existing, signature Server Action, mekanisme cookie auth, atau RLS policy tanpa backward compatibility | 🛑 Dilarang keras |
+| Menambah MCP server/connector atau integrasi layanan pihak ketiga | ❌ Butuh konfirmasi eksplisit |
+| Mengekspos secret, token, service role key, atau credential di file/repo | 🛑 Dilarang keras |
+| Menjalankan command destruktif (reset database, `DROP`, `rm -rf`, dsb.) | 🛑 Dilarang keras |
+| Mengarang data finansial, nominal, statistik, atau mengklaim fitur yang belum tersedia | 🛑 Dilarang keras |
+| Membuat commit Git otomatis tanpa instruksi user | 🛑 Dilarang keras |
 
 ## Documentation Contract
 
@@ -161,13 +184,42 @@ Jangan dokumentasikan fitur yang belum benar-benar tersedia sebagai fitur selesa
 
 ## Final Response Contract
 
-Setiap task selesai harus ditutup dengan struktur:
+Setiap task selesai harus ditutup dengan struktur berikut:
 
-1. Ringkasan perubahan
-2. File yang diubah
-3. Validasi/test
-4. Dokumentasi yang di-update atau alasan tidak perlu update
-5. Suggested Conventional Commit message
+````markdown
+## Ringkasan Perubahan
+
+[Ringkasan teknis apa yang dikerjakan dan mengapa]
+
+## File yang Diubah
+
+- path/to/file — [deskripsi singkat perubahan]
+
+## Validasi / Test
+
+- [Hasil `npm run verify:quick` / `npm run verify`, test tambahan, atau build yang relevan]
+
+## Dokumentasi
+
+- docs/xxx.md — [apa yang diperbarui dan mengapa]
+- atau: "Tidak ada dokumentasi yang perlu diperbarui karena [alasan teknis]."
+
+## Sisa Pekerjaan
+
+- [Pekerjaan tersisa jika ada; tulis "Tidak ada" bila selesai]
+
+## Catatan Tindakan Manusia / Keputusan Terbuka
+
+- [Hal yang butuh keputusan user, akses eksternal, atau eksekusi manual]
+
+## Suggested Commit
+
+```text
+type(scope): summary in English
+
+Detailed technical body...
+```
+````
 
 Final response harus ringkas, tapi cukup teknis agar user bisa memahami apa yang berubah dan apa yang sudah divalidasi.
 
@@ -195,8 +247,9 @@ Type utama:
 - `chore` untuk maintenance
 - `build` untuk build tooling/dependency
 - `perf` untuk optimasi performa
+- `security` untuk pengerasan keamanan (header, rate limit, RLS, policy gap, secret handling)
 
-Scope mengikuti area utama yang berubah, misalnya `workflow`, `settings`, `transactions`, `auth`, `database`, `pwa`, `docs`, `ui`, atau `design`.
+Scope mengikuti area utama yang berubah, misalnya `workflow`, `settings`, `transactions`, `wallets`, `debts`, `reports`, `categories`, `auth`, `database`, `pwa`, `ui`, `design`, `i18n`, atau `docs`.
 
 Contoh:
 
@@ -212,6 +265,8 @@ Clarify the final response contract and require a technical Conventional Commit 
 
 - **Status Project**: **Production (Live)**. Utamakan stabilitas, proteksi data riil, dan backward compatibility.
 - Package manager: npm.
+- Kode, nama file, identifier, dan pesan commit memakai Bahasa Inggris. Teks UI user-facing tetap bilingual melalui kamus `src/i18n/`.
+- Jangan mengarang data bisnis/finansial; data contoh hanya lewat fixture/seeder test yang jelas fiktif.
 - Build production PWA memakai `next build --webpack`.
 - Project memakai `src/proxy.ts`, bukan `middleware.ts`.
 - POST dan traffic `/api/*` harus tetap NetworkOnly di service worker.
@@ -242,6 +297,10 @@ CatatZ mendukung bilingual (Bahasa Indonesia dan English) dengan arsitektur i18n
 - Jangan menjalankan command destruktif tanpa instruksi eksplisit.
 - **Untuk perubahan UI: wajib ikuti Design Contract. UI harus responsif, tidak overlap, tidak ada teks truncate di mobile, dan mengikuti DESIGN.md.**
 - Untuk perubahan transaksi/import/database, ingat bahwa write ke `transaksi` dapat berdampak pada saldo rekening.
+
+---
+
+_Dokumen ini adalah pedoman hidup (living document). Perbarui jika terdapat perubahan arsitektur, konvensi baru, atau keputusan penting yang disepakati bersama user._
 
 <!-- CODEGRAPH_START -->
 ## CodeGraph
