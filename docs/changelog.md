@@ -18,6 +18,38 @@ Format mengikuti Keep a Changelog sederhana.
 
 ---
 
+## [1.4.0] — 2026-12-28
+
+### Added
+
+- **Dukungan Bilingual Penuh (Bahasa Indonesia & English / i18n)** ([#49](https://github.com/kupzed/catatz/pull/49)) pada halaman, pesan validasi, Server Actions, metadata, dan PWA, beserta pemilih bahasa pada `/settings`.
+- **Ekspor Laporan dan Backup Data Akun** ([#51](https://github.com/kupzed/catatz/pull/51), [#53](https://github.com/kupzed/catatz/pull/53)): ekspor laporan tersedia dari halaman `/reports`, dan pengguna dapat membuat backup data akun dari pengaturan.
+- **Pengelolaan Sesi Aktif** ([#56](https://github.com/kupzed/catatz/pull/56), [#57](https://github.com/kupzed/catatz/pull/57)) yang menonaktifkan sesi tidak aktif lebih dari 30 hari, membersihkan sesi dicabut yang telah berumur 30 hari, melakukan deduplikasi per perangkat, dan membatasi logout ke sesi saat ini.
+
+### Changed
+
+- Memperbaiki callback auth agar mempertahankan origin tunnel publik ([#44](https://github.com/kupzed/catatz/pull/44)), mengisolasi service role key Supabase ke konfigurasi server-only, dan memperbarui Next.js ke `16.4.6` ([#46](https://github.com/kupzed/catatz/pull/46)).
+- Menambahkan migration `018-user-sessions-cleanup.sql` untuk membersihkan sesi lama dan duplikat serta menjadwalkan pembersihan harian bila `pg_cron` tersedia.
+- Memindahkan konfigurasi MCP CodeGraph ke repo config tanpa menghapus konfigurasi VS Code yang ada ([#54](https://github.com/kupzed/catatz/pull/54)).
+
+### Tests & Quality
+
+- Seluruh 355 unit test pada 39 file lulus.
+- `npm run verify` berhasil, termasuk ESLint, TypeScript, coverage, dan production build Webpack.
+- Coverage: **97,26% lines**, **100% functions**, dan **87,38% branches**.
+
+### Fixed
+
+- Memperkuat alur autentikasi dan validasi: guard auth untuk voice action, re-auth password, validasi redirect callback, penolakan avatar SVG, dan pemeriksaan `device_id` saat revoke sesi.
+- Menyesuaikan tata letak laporan, pagination, dan overlay dialog/drawer.
+
+### Release Stats
+
+- 48 commits (32 non-merge), 213 files changed sejak v1.3.0.
+- PR yang masuk ke `master`: #44, #46, #49, #53, #54, dan #56.
+
+---
+
 ## [1.3.0] — 2026-10-22
 
 ### Added
