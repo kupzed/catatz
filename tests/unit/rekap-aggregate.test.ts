@@ -272,6 +272,98 @@ describe("rekap-aggregate pure engine", () => {
       expect(res.net_arus_kas_hutang_piutang).toBe(150000);
     });
 
+    it("harus memperlakukan pinjaman tambahan pada piutang sebagai piutang baru (kas keluar)", () => {
+      const cicilan: AggregateCicilanItem[] = [
+        {
+          id: "c-pinjam-memberi",
+          nominal: 100000,
+          tanggal: "2026-04-18",
+          tipe_hutang_snapshot: "memberi",
+          jenis_transaksi: "pinjaman",
+          hutang: { tipe: "memberi" },
+        },
+        {
+          id: "c-bayar-memberi",
+          nominal: 25000,
+          tanggal: "2026-04-20",
+          tipe_hutang_snapshot: "memberi",
+          jenis_transaksi: "pembayaran",
+          hutang: { tipe: "memberi" },
+        },
+      ];
+
+      const [res] = aggregateRekapByPeriods([samplePeriod], {
+        transaksi: [],
+        hutang: [],
+        cicilan,
+      });
+
+      expect(res.hutang_piutang.piutang_baru).toBe(100000);
+      expect(res.hutang_piutang.cicilan_piutang).toBe(25000);
+      expect(res.hutang_piutang.hutang_baru).toBe(0);
+      expect(res.hutang_piutang.cicilan_hutang).toBe(0);
+      // D8: 0 - 100.000 + 25.000 = -75.000
+      expect(res.hutang_piutang.net_arus_kas).toBe(-75000);
+      expect(res.net_arus_kas_hutang_piutang).toBe(-75000);
+    });
+
+    it("harus memperlakukan pinjaman tambahan pada hutang sebagai hutang baru (kas masuk)", () => {
+      const cicilan: AggregateCicilanItem[] = [
+        {
+          id: "c-pinjam-menerima",
+          nominal: 300000,
+          tanggal: "2026-04-18",
+          tipe_hutang_snapshot: "menerima",
+          jenis_transaksi: "pinjaman",
+          hutang: { tipe: "menerima" },
+        },
+        {
+          id: "c-bayar-menerima",
+          nominal: 50000,
+          tanggal: "2026-04-20",
+          tipe_hutang_snapshot: "menerima",
+          jenis_transaksi: "pembayaran",
+          hutang: { tipe: "menerima" },
+        },
+      ];
+
+      const [res] = aggregateRekapByPeriods([samplePeriod], {
+        transaksi: [],
+        hutang: [],
+        cicilan,
+      });
+
+      expect(res.hutang_piutang.hutang_baru).toBe(300000);
+      expect(res.hutang_piutang.cicilan_hutang).toBe(50000);
+      expect(res.hutang_piutang.piutang_baru).toBe(0);
+      expect(res.hutang_piutang.cicilan_piutang).toBe(0);
+      // D8: 300.000 - 50.000 = 250.000
+      expect(res.hutang_piutang.net_arus_kas).toBe(250000);
+      expect(res.net_arus_kas_hutang_piutang).toBe(250000);
+    });
+
+    it("harus menganggap jenis transaksi kosong sebagai pembayaran untuk kompatibilitas data lama", () => {
+      const cicilan: AggregateCicilanItem[] = [
+        {
+          id: "c-lama",
+          nominal: 75000,
+          tanggal: "2026-04-18",
+          tipe_hutang_snapshot: "memberi",
+          hutang: { tipe: "memberi" },
+        },
+      ];
+
+      const [res] = aggregateRekapByPeriods([samplePeriod], {
+        transaksi: [],
+        hutang: [],
+        cicilan,
+      });
+
+      expect(res.hutang_piutang.piutang_baru).toBe(0);
+      expect(res.hutang_piutang.cicilan_piutang).toBe(75000);
+      expect(res.hutang_piutang.net_arus_kas).toBe(75000);
+    });
+
     it("harus mengabaikan hutang dan cicilan yang berada di luar rentang periode", () => {
       const hutang: AggregateHutangItem[] = [
         {

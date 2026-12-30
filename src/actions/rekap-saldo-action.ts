@@ -106,6 +106,7 @@ export async function getSaldoPeriodeList<P extends RekapSaldoPeriodInput>(
         nominal,
         tanggal,
         tipe_hutang_snapshot,
+        jenis_transaksi,
         rekening_id,
         hutang:hutang_id(tipe)
       `)

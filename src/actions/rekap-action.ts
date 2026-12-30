@@ -16,6 +16,7 @@ import {
   type AggregateHutangItem,
   type AggregateCicilanItem,
 } from '@/lib/rekap-aggregate';
+import { getHutangCashFlowBucket } from '@/lib/hutang-cashflow';
 
 export type RekapBulanan = {
   bulan: number;
@@ -216,6 +217,7 @@ type CicilanRow = {
   waktu: string | null;
   catatan: string | null;
   tipe_hutang_snapshot: TipeHutang;
+  jenis_transaksi: string | null;
   hutang: {
     id: string;
     nama_entitas: string;
@@ -345,18 +347,32 @@ function buildHutangPiutang(
   cicilan: CicilanRow[],
   activeHutang: Pick<HutangRow, 'tipe' | 'sisa_tagihan'>[],
 ): RekapHutangPiutang {
-  const piutang_baru = hutang
+  let piutang_baru = hutang
     .filter((item) => item.tipe === 'memberi')
     .reduce((sum, item) => sum + Number(item.total_pinjaman), 0);
-  const hutang_baru = hutang
+  let hutang_baru = hutang
     .filter((item) => item.tipe === 'menerima')
     .reduce((sum, item) => sum + Number(item.total_pinjaman), 0);
-  const cicilan_piutang = cicilan
-    .filter((item) => (item.hutang?.tipe ?? item.tipe_hutang_snapshot) === 'memberi')
-    .reduce((sum, item) => sum + Number(item.nominal), 0);
-  const cicilan_hutang = cicilan
-    .filter((item) => (item.hutang?.tipe ?? item.tipe_hutang_snapshot) === 'menerima')
-    .reduce((sum, item) => sum + Number(item.nominal), 0);
+  let cicilan_piutang = 0;
+  let cicilan_hutang = 0;
+
+  for (const item of cicilan) {
+    const nominal = Number(item.nominal) || 0;
+    const tipe = item.hutang?.tipe ?? item.tipe_hutang_snapshot;
+    const bucket = getHutangCashFlowBucket(tipe, item.jenis_transaksi);
+
+    // Pinjaman tambahan masuk ke pokok baru, bukan cicilan/pembayaran.
+    if (bucket === 'piutang_baru') {
+      piutang_baru += nominal;
+    } else if (bucket === 'hutang_baru') {
+      hutang_baru += nominal;
+    } else if (bucket === 'cicilan_piutang') {
+      cicilan_piutang += nominal;
+    } else if (bucket === 'cicilan_hutang') {
+      cicilan_hutang += nominal;
+    }
+  }
+
   const piutang_aktif = activeHutang
     .filter((item) => item.tipe === 'memberi')
     .reduce((sum, item) => sum + Number(item.sisa_tagihan), 0);
@@ -375,10 +391,13 @@ function buildHutangPiutang(
   }));
   const cicilanItems = cicilan.map<RekapHutangPiutangItem>((item) => {
     const tipe = item.hutang?.tipe ?? item.tipe_hutang_snapshot;
+    const bucket = getHutangCashFlowBucket(tipe, item.jenis_transaksi);
 
     return {
       id: item.id,
-      jenis: tipe === 'memberi' ? 'cicilan_piutang' : 'cicilan_hutang',
+      jenis:
+        bucket ??
+        (tipe === 'memberi' ? 'cicilan_piutang' : 'cicilan_hutang'),
       label: item.hutang?.nama_entitas ?? 'Cicilan',
       nominal: Number(item.nominal),
       tanggal: item.tanggal,
@@ -536,6 +555,7 @@ export async function getRekapDetailByRange(
             waktu,
             catatan,
             tipe_hutang_snapshot,
+            jenis_transaksi,
             hutang:hutang_id(id, nama_entitas, tipe)
           `)
           .gte('tanggal', startDate)
@@ -663,6 +683,7 @@ export async function getRekapRingkasanPeriodeList<
           nominal,
           tanggal,
           tipe_hutang_snapshot,
+          jenis_transaksi,
           hutang:hutang_id(tipe)
         `)
         .gte('tanggal', minStartDate)

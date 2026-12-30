@@ -881,7 +881,7 @@ const en: Dictionary = {
       expense: "Expense",
       income: "Income",
       net: "Net",
-      debtReceivable: "Debts & Receivables",
+      debtReceivable: "Debt & Receivable Cash Flow",
       correction: "Correction",
       endingBalance: "Ending Balance",
     },

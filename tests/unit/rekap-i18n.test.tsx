@@ -106,7 +106,7 @@ describe("rekap-i18n", () => {
       expect(screen.getByText("Expense")).toBeInTheDocument();
       expect(screen.getByText("Income")).toBeInTheDocument();
       expect(screen.getByText("Net")).toBeInTheDocument();
-      expect(screen.getByText("Debts & Receivables")).toBeInTheDocument();
+      expect(screen.getByText("Debt & Receivable Cash Flow")).toBeInTheDocument();
       expect(screen.getByText("Ending Balance")).toBeInTheDocument();
     });
 
