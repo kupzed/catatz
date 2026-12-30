@@ -16,7 +16,7 @@ Client tersebut membaca cookie session Supabase melalui `next/headers`.
 
 ## Internationalization (i18n) & Validation
 
-Server Actions mengembalikan pesan error dan sukses yang ter-lokalisasi sesuai preferensi bahasa user (`getActionLocale()`, fallback `'id'`). Validasi form di `src/validations/` menerapkan factory pattern (misalnya `getTransaksiSchema(dict?)`) agar pesan validasi Zod menggunakan kamus bahasa yang aktif, dengan default export instance tanpa argumen (`transaksiSchema`) untuk backward compatibility.
+Server Actions mengembalikan pesan error dan sukses yang ter-lokalisasi sesuai preferensi bahasa user (`getActionLocale()`). Request tanpa user memakai fallback `'en'` (konsisten dengan halaman auth sebelum login), sedangkan user login tanpa preferensi tersimpan memakai fallback `'id'`. Validasi form di `src/validations/` menerapkan factory pattern (misalnya `getTransaksiSchema(dict?)`) agar pesan validasi Zod menggunakan kamus bahasa yang aktif, dengan default export instance tanpa argumen (`transaksiSchema`) untuk backward compatibility.
 
 ## Auth Actions
 

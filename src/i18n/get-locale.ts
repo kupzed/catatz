@@ -17,7 +17,9 @@ export async function getLocale(
     }
 
     if (!uid) {
-      return "id";
+      // Unauthenticated visitors (public/auth pages) default to English
+      // until a user signs in and has a stored language preference.
+      return "en";
     }
 
     const { data } = await supabase

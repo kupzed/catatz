@@ -111,6 +111,7 @@ Settings page mengambil user dan profile dari Supabase server client:
 - Akun Terhubung menampilkan status Google dan toast hasil callback `google-linked` / error.
 - Export Data Akun menampilkan ringkasan jumlah data per entitas (rekening, kategori, transaksi, hutang & piutang, budget, periode custom) dan tautan menuju `/reports` untuk export laporan PDF/XLSX/CSV.
 - Theme memakai `next-themes`.
+- Toggle tema di header dashboard menyimpan preferensi tema ke `user_preferences` melalui `updateUserPreferences`; toggle tema pada halaman auth tidak memanggil Server Action tersebut karena belum ada user login dan hanya menerapkan tema lokal di browser.
 - System Preference menyimpan perubahan secara optimistic, menyinkronkan `SystemPreferenceProvider`, lalu refresh server boundary setelah action sukses.
 - Perubahan pilihan bahasa pada selector `Bahasa / Language` seketika memperbarui konteks `DictionaryProvider` dan merender ulang seluruh komponen UI ke bahasa terpilih.
 - Section System Preference menampilkan preview nominal, tanggal, dan waktu berdasarkan pilihan aktif.
