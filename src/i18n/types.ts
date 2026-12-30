@@ -1411,6 +1411,11 @@ export interface Dictionary {
       description: string;
       retry: string;
     };
+    updatePrompt: {
+      available: string;
+      updateNow: string;
+      later: string;
+    };
     shortcuts: {
       newTransaction: string;
       reports: string;
