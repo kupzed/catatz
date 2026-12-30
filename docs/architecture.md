@@ -162,7 +162,7 @@ Browser / Client Request
   v
 Root Layout (Server Component)
   |
-  +-- getLocale() -> query user_preferences.language (default: 'id')
+  +-- getLocale() -> query user_preferences.language (default user login: 'id'; tanpa user: 'en')
   +-- getDictionary(locale) -> load typed Dictionary (id.ts / en.ts)
   +-- <html lang={locale}>
   +-- generateMetadata() -> dynamic metadata (title, description, keywords)
