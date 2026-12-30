@@ -6,6 +6,8 @@
  * string tanggal YYYY-MM-DD (GR-9) tanpa new Date() timezone dependency.
  */
 
+import { getHutangCashFlowBucket } from '@/lib/hutang-cashflow';
+
 export type AggregateTransaksiItem = {
   id?: string;
   tipe: string;
@@ -26,6 +28,7 @@ export type AggregateCicilanItem = {
   nominal: number | string;
   tanggal: string;
   tipe_hutang_snapshot?: 'memberi' | 'menerima' | string;
+  jenis_transaksi?: 'pembayaran' | 'pinjaman' | string | null;
   hutang?: {
     tipe: 'memberi' | 'menerima' | string;
   } | null;
@@ -162,10 +165,16 @@ export function aggregateRekapByPeriods<P extends Record<string, unknown>>(
 
       const nominal = Number(c.nominal) || 0;
       const tipe = c.hutang?.tipe ?? c.tipe_hutang_snapshot;
+      const bucket = getHutangCashFlowBucket(tipe, c.jenis_transaksi);
 
-      if (tipe === 'memberi') {
+      // Pinjaman tambahan masuk ke pokok baru, bukan cicilan/pembayaran.
+      if (bucket === 'piutang_baru') {
+        piutang_baru += nominal;
+      } else if (bucket === 'hutang_baru') {
+        hutang_baru += nominal;
+      } else if (bucket === 'cicilan_piutang') {
         cicilan_piutang += nominal;
-      } else if (tipe === 'menerima') {
+      } else if (bucket === 'cicilan_hutang') {
         cicilan_hutang += nominal;
       }
     }

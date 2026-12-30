@@ -109,7 +109,7 @@ describe("RekapPeriodCard", () => {
     expect(screen.getByText("Pengeluaran")).toBeInTheDocument();
     expect(screen.getByText("Pemasukan")).toBeInTheDocument();
     expect(screen.getByText("Selisih")).toBeInTheDocument();
-    expect(screen.getByText("Hutang Piutang")).toBeInTheDocument();
+    expect(screen.getByText("Arus Kas Hutang & Piutang")).toBeInTheDocument();
 
     expect(screen.queryByText("Saldo Awal")).not.toBeInTheDocument();
     expect(screen.queryByText("Saldo Akhir")).not.toBeInTheDocument();

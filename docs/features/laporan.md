@@ -38,6 +38,7 @@ Fitur laporan/rekap menampilkan ringkasan pemasukan, pengeluaran, detail bulanan
 - Budget section (legacy, dipertahankan): `src/app/(dashboard)/reports/_components/rekap-budget-section.tsx`
 - Rekap period engine: `src/lib/rekap-period.ts`
 - Rekap aggregation: `src/lib/rekap-aggregate.ts`
+- Klasifikasi arus kas hutang/piutang: `src/lib/hutang-cashflow.ts`
 - Rekap balance calculator: `src/lib/rekap-balance.ts`
 - Rekap actions: `src/actions/rekap-action.ts`
 - Rekap period & settings actions: `src/actions/rekap-period-action.ts`
@@ -99,13 +100,14 @@ Export data:
 - Detail bulan menampilkan selisih pemasukan/pengeluaran, rata-rata harian, serta total selisih koreksi saldo dan hutang/piutang jika ada aktivitas pada bulan tersebut.
 - Koreksi saldo dan hutang/piutang tidak diselisihkan ke nominal utama pemasukan dikurangi pengeluaran.
 - Breakdown detail dapat dilihat berdasarkan kategori atau judul untuk transaksi `income` dan `expense`.
-- Detail hutang/piutang dihitung dari hutang/piutang baru dan cicilan pada rentang tanggal terpilih.
-- **Catatan Rekonsiliasi Arus Kas Hutang/Piutang (D8)**:
-  - Rumus lama `hutangPiutangNet` pada komponen UI `rekap-monthly-detail-section.tsx` saat ini menghitung:
-    `piutang_baru + cicilan_piutang - hutang_baru - cicilan_hutang`
-  - Rumus tersebut berbeda tanda (+ / -) dengan Keputusan Arsitektur D8 untuk arus kas riil bersih:
-    `hutang_baru - piutang_baru - cicilan_hutang + cicilan_piutang` (menerima pinjaman dan terima cicilan piutang menambah saldo uang riil/kas masuk; memberi pinjaman dan bayar cicilan hutang mengurangi saldo uang riil/kas keluar).
-  - Komponen `rekap-monthly-detail-section.tsx` dipertahankan tanpa perubahan pada Fase 4 dan direkonsiliasi pada fase UI terkait berikutnya (Fase 5/6).
+- Detail hutang/piutang dihitung dari pokok baru dan mutasi cicilan pada rentang tanggal terpilih.
+- **Klasifikasi Mutasi Hutang/Piutang (D8)**:
+  - `pinjaman` tambahan diperlakukan sebagai pokok baru: `memberi` menambah `piutang_baru` (kas keluar), `menerima` menambah `hutang_baru` (kas masuk).
+  - `pembayaran` diperlakukan sebagai cicilan: `memberi` menambah `cicilan_piutang` (kas masuk), `menerima` menambah `cicilan_hutang` (kas keluar).
+  - Jenis transaksi kosong pada data lama diperlakukan sebagai `pembayaran` untuk kompatibilitas.
+  - Arus kas bersih D8: `hutang_baru - piutang_baru - cicilan_hutang + cicilan_piutang`.
+  - Query ringkasan periode, detail rentang, dan saldo historis wajib mengambil `jenis_transaksi` dari `hutang_cicilan` agar arah kas dan saldo awal/akhir konsisten.
+  - Kartu periode menampilkan metrik ini dengan label **Arus Kas Hutang & Piutang** (bukan sisa hutang/piutang aktif).
 - Budget usage menghitung expense per kategori pada bulan/tahun terpilih.
 - Export PDF, XLSX, dan CSV dapat difilter dengan tanggal `dari` dan `sampai`.
 - Export PDF menampilkan summary, count transaksi, periode, top kategori, dan detail transaksi.
@@ -174,8 +176,8 @@ Export data:
     - Seluruh bodi kartu dibungkus sebagai `Link` aksesibel menuju halaman detail (`/reports/detail?dari=YYYY-MM-DD&sampai=YYYY-MM-DD&jenis=bulanan[&id=uuid]`) dengan safe tap target (min 44px) dan efek hover halus (`hover:border-hairline-strong hover:bg-surface-soft/60`).
     - Header kartu menampilkan label rentang tanggal terformat, badge status "Berjalan" (pill `rounded-full bg-primary/10 text-primary`) untuk siklus aktif saat ini, dan ikon navigasi `ChevronRight`.
     - Dukungan tombol opsional ubah periode (`onEdit`) dengan `e.preventDefault()` / `e.stopPropagation()` agar tidak memicu navigasi kartu.
-    - Mode akumulasi saldo nonaktif: Pengeluaran (`text-semantic-down`), Pemasukan (`text-semantic-up`), Selisih utama (`signed`), dan Arus Kas Hutang Piutang (formula D8: `(hutang_baru + cicilan_piutang) - (piutang_baru + cicilan_hutang)`).
-    - Mode akumulasi saldo aktif: Saldo Awal, Pengeluaran, Pemasukan, Selisih, Hutang Piutang, dan Saldo Akhir.
+    - Mode akumulasi saldo nonaktif: Pengeluaran (`text-semantic-down`), Pemasukan (`text-semantic-up`), Selisih utama (`signed`), dan Arus Kas Hutang & Piutang (formula D8: `(hutang_baru + cicilan_piutang) - (piutang_baru + cicilan_hutang)`).
+    - Mode akumulasi saldo aktif: Saldo Awal, Pengeluaran, Pemasukan, Selisih, Arus Kas Hutang & Piutang, dan Saldo Akhir.
     - Baris Koreksi Saldo (`signed font-mono`) hanya ditampilkan jika terdapat aktivitas koreksi saldo (`koreksi.count > 0` atau `koreksi.net !== 0`).
     - Seluruh nominal keuangan berformat `font-mono` dengan aturan warna semantik strictly text-only sesuai `DESIGN.md`.
 - **Tab Periode Kustom (`RekapCustomTab`) & Dialog Kustom (`RekapCustomDialog`)**:
