@@ -1490,6 +1490,11 @@ const en: Dictionary = {
         "Your internet connection was lost. You can still record new transactions locally.",
       retry: "Retry",
     },
+    updatePrompt: {
+      available: "A new version is available!",
+      updateNow: "Update Now",
+      later: "Later",
+    },
     shortcuts: {
       newTransaction: "New Transaction",
       reports: "Financial Reports",

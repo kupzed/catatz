@@ -3,9 +3,11 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { usePWA } from "@/components/pwa/sw-provider";
+import { useTranslation } from "@/i18n/use-translation";
 
 export function UpdatePrompt() {
   const { isUpdateAvailable, triggerUpdate } = usePWA();
+  const { dict } = useTranslation();
   const [isDismissed, setIsDismissed] = useState(false);
 
   if (!isUpdateAvailable || isDismissed) {
@@ -21,7 +23,7 @@ export function UpdatePrompt() {
     >
       <div className="mx-auto flex max-w-3xl items-center gap-2 py-2 pl-[calc(0.75rem+env(safe-area-inset-left))] pr-[calc(0.75rem+env(safe-area-inset-right))]">
         <span className="min-w-0 flex-1 truncate text-xs font-medium text-foreground sm:text-sm">
-          Versi baru tersedia!
+          {dict.pwa.updatePrompt.available}
         </span>
         <div className="flex shrink-0 items-center gap-1">
           <Button
@@ -30,7 +32,7 @@ export function UpdatePrompt() {
             onClick={triggerUpdate}
             className="h-9 px-3 text-xs sm:px-4 sm:text-sm"
           >
-            Perbarui Sekarang
+            {dict.pwa.updatePrompt.updateNow}
           </Button>
           <Button
             type="button"
@@ -39,7 +41,7 @@ export function UpdatePrompt() {
             onClick={() => setIsDismissed(true)}
             className="h-9 px-2 text-xs sm:px-4 sm:text-sm"
           >
-            Nanti
+            {dict.pwa.updatePrompt.later}
           </Button>
         </div>
       </div>

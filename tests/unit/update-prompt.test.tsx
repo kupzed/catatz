@@ -1,6 +1,9 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { UpdatePrompt } from "@/components/pwa/update-prompt";
+import { DictionaryProvider } from "@/i18n/client-provider";
+import id from "@/i18n/dictionaries/id";
+import en from "@/i18n/dictionaries/en";
 
 const pwaState = vi.hoisted(() => ({
   isUpdateAvailable: true,
@@ -38,5 +41,44 @@ describe("UpdatePrompt", () => {
 
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
     expect(pwaState.triggerUpdate).not.toHaveBeenCalled();
+  });
+
+  it("renders the update prompt in English when the user locale is English", () => {
+    render(
+      <DictionaryProvider locale="en" dict={en}>
+        <UpdatePrompt />
+      </DictionaryProvider>,
+    );
+
+    expect(screen.getByText(en.pwa.updatePrompt.available)).toBeVisible();
+    expect(
+      screen.getByRole("button", { name: en.pwa.updatePrompt.updateNow }),
+    ).toBeVisible();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: en.pwa.updatePrompt.updateNow }),
+    );
+    expect(pwaState.triggerUpdate).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(
+      screen.getByRole("button", { name: en.pwa.updatePrompt.later }),
+    );
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  it("renders the update prompt in Indonesian when the user locale is Indonesian", () => {
+    render(
+      <DictionaryProvider locale="id" dict={id}>
+        <UpdatePrompt />
+      </DictionaryProvider>,
+    );
+
+    expect(screen.getByText(id.pwa.updatePrompt.available)).toBeVisible();
+    expect(
+      screen.getByRole("button", { name: id.pwa.updatePrompt.updateNow }),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("button", { name: id.pwa.updatePrompt.later }),
+    ).toBeVisible();
   });
 });
