@@ -11,6 +11,7 @@
  */
 
 import { addDays } from "@/lib/rekap-period";
+import { getHutangCashFlowAmount } from "@/lib/hutang-cashflow";
 
 export type RekeningBalanceItem = {
   id: string;
@@ -141,10 +142,10 @@ function calculateHutangDelta(
 }
 
 /**
- * Menghitung dampak (delta) pembayaran cicilan terhadap total saldo rekening yang disertakan.
- * Sesuai trigger public.update_saldo_rekening_cicilan (migration 011):
- * - snapshot menerima (bayar cicilan hutang): saldo berkurang (-nominal)
- * - snapshot memberi (terima pelunasan/cicilan piutang): saldo bertambah (+nominal)
+ * Menghitung dampak (delta) mutasi cicilan terhadap total saldo rekening yang disertakan.
+ * Sesuai trigger public.update_saldo_rekening_cicilan (migration 015):
+ * - pinjaman tambahan mengikuti arah pokok (menerima = masuk, memberi = keluar)
+ * - pembayaran mengikuti arah pelunasan (menerima = keluar, memberi = masuk)
  */
 function calculateCicilanDelta(
   c: LedgerCicilanItem,
@@ -158,27 +159,7 @@ function calculateCicilanDelta(
   if (nominal <= 0) return 0;
 
   const tipe = c.tipe_hutang_snapshot ?? c.hutang?.tipe;
-  const isPinjaman = c.jenis_transaksi === "pinjaman";
-
-  if (isPinjaman) {
-    // Pinjaman baru: menerima = uang masuk (+), memberi = uang keluar (-)
-    if (tipe === "menerima") {
-      return nominal;
-    }
-    if (tipe === "memberi") {
-      return -nominal;
-    }
-  } else {
-    // Pembayaran/cicilan: menerima = bayar hutang (-), memberi = terima piutang (+)
-    if (tipe === "menerima") {
-      return -nominal;
-    }
-    if (tipe === "memberi") {
-      return nominal;
-    }
-  }
-
-  return 0;
+  return getHutangCashFlowAmount(tipe, c.jenis_transaksi, nominal);
 }
 
 /**

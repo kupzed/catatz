@@ -881,7 +881,7 @@ const id: Dictionary = {
       expense: "Pengeluaran",
       income: "Pemasukan",
       net: "Selisih",
-      debtReceivable: "Hutang Piutang",
+      debtReceivable: "Arus Kas Hutang & Piutang",
       correction: "Koreksi",
       endingBalance: "Saldo Akhir",
     },

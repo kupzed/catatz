@@ -241,6 +241,35 @@ describe("rekap-balance pure calculation engine (D7)", () => {
       expect(calculateSaldoAtDate("2026-04-10", data)).toBe(1550000);
     });
 
+    it("harus membedakan pinjaman tambahan dari pembayaran cicilan sesuai arah kas", () => {
+      // Pinjaman tambahan menerima 100.000 (rek-a) -> delta +100.000
+      // Pinjaman tambahan memberi 50.000 (rek-b) -> delta -50.000
+      // Net delta = +50.000, saldo mundur = 1.500.000 - 50.000 = 1.450.000
+      const data: LedgerData = {
+        rekening: baseAccounts,
+        cicilan: [
+          {
+            id: "c-pinjam-menerima",
+            nominal: 100000,
+            tanggal: "2026-04-20",
+            tipe_hutang_snapshot: "menerima",
+            jenis_transaksi: "pinjaman",
+            rekening_id: "rek-a",
+          },
+          {
+            id: "c-pinjam-memberi",
+            nominal: 50000,
+            tanggal: "2026-04-22",
+            tipe_hutang_snapshot: "memberi",
+            jenis_transaksi: "pinjaman",
+            rekening_id: "rek-b",
+          },
+        ],
+      };
+
+      expect(calculateSaldoAtDate("2026-04-10", data)).toBe(1450000);
+    });
+
     it("harus mengabaikan cicilan yang tidak memiliki rekening_id", () => {
       const data: LedgerData = {
         rekening: baseAccounts,
