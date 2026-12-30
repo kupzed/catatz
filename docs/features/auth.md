@@ -64,6 +64,7 @@ Status: **Production (Aktif)** untuk email/password login/register, reset passwo
 - Register menampilkan indikator kekuatan password sederhana.
 - Semua halaman autentikasi (`/login`, `/register`, `/forgot-password`, `/reset-password`) mendukung lokalisasi bilingual (ID/EN) untuk seluruh heading, label form, placeholder, error validation, tombol aksi, dan pesan status.
 - Sebelum login (tanpa user terautentikasi), halaman auth dan pesan Server Action terkait default ke English (`en`); user yang sudah login tetap mengikuti preferensi `user_preferences.language` (default `id`).
+- Toggle tema pada halaman auth hanya mengubah tema lokal via `next-themes` tanpa memanggil `updateUserPreferences`, sehingga tidak memunculkan toast error autentikasi saat belum login.
 
 ## TODO / Improvement
 

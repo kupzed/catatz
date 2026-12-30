@@ -16,6 +16,9 @@ Format mengikuti Keep a Changelog sederhana.
   - PWA manifest, offline fallback page (`offline.html`), offline indicator, dan dynamic HTML metadata bilingual (`<html lang={locale}>`).
   - Selector bahasa terintegrasi di `/settings` (Preferensi Sistem) dengan optimistic update dan server boundary refresh.
 
+### Fixed
+
+- Toggle tema pada halaman auth (belum login) tidak lagi memanggil `updateUserPreferences`, sehingga perubahan tema tetap berjalan lokal tanpa memunculkan toast error "Tidak terautentikasi".
 - Default locale untuk request tanpa user diubah ke English agar halaman login/register/forgot/reset password serta pesan Server Action terkait konsisten berbahasa Inggris sebelum login.
 
 ---
