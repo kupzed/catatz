@@ -1495,6 +1495,11 @@ const id: Dictionary = {
         "Koneksi internet Anda terputus. Anda tetap bisa mencatat transaksi baru secara lokal.",
       retry: "Coba Lagi",
     },
+    updatePrompt: {
+      available: "Versi baru tersedia!",
+      updateNow: "Perbarui Sekarang",
+      later: "Nanti",
+    },
     shortcuts: {
       newTransaction: "Catat Transaksi",
       reports: "Laporan Keuangan",
