@@ -23,7 +23,7 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
       <div className="relative min-h-screen flex items-center justify-center bg-background dark:bg-surface-dark">
         {/* Dark/Light mode toggle — fixed top-right, safe-area aware */}
         <div className="fixed top-4 right-4 z-50 pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)]">
-          <DarkmodeToggle />
+          <DarkmodeToggle persistPreference={false} />
         </div>
 
         <div className="relative z-10 w-full max-w-md px-4 py-12">

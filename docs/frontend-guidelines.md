@@ -5,7 +5,7 @@
 
 ## Bahasa UI & Internasionalisasi (i18n)
 
-- UI user-facing mendukung dua bahasa: **Bahasa Indonesia (`id`, default)** dan **English (`en`)**.
+- UI user-facing mendukung dua bahasa: **Bahasa Indonesia (`id`, default untuk user login)** dan **English (`en`, default untuk halaman auth sebelum login)**.
 - **Dilarang hardcode string UI langsung di dalam JSX/TSX atau Server Action.**
 - Semua teks tampilan, label tombol, placeholder, modal/dialog text, empty state, badge, error/toast message, dan navigasi harus mengambil string dari kamus terjemahan `src/i18n/`.
 - Istilah teknis universal (misalnya PWA, QRIS, BCA) tidak diterjemahkan. Istilah finansial domain dipetakan konsisten: Pemasukan → Income, Pengeluaran → Expense, Rekening → Wallet, Saldo → Balance, Hutang → Debt, Piutang → Receivable, Cicilan → Installment.

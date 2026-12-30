@@ -17,9 +17,13 @@ import { useTranslation } from '@/i18n/use-translation';
 
 interface DarkmodeToggleProps {
   initialTheme?: string;
+  persistPreference?: boolean;
 }
 
-export function DarkmodeToggle({ initialTheme }: DarkmodeToggleProps) {
+export function DarkmodeToggle({
+  initialTheme,
+  persistPreference = true,
+}: DarkmodeToggleProps) {
   const { theme, setTheme } = useTheme();
   const { dict } = useTranslation();
   const [mounted, setMounted] = React.useState(false);
@@ -38,12 +42,14 @@ export function DarkmodeToggle({ initialTheme }: DarkmodeToggleProps) {
   const handleThemeChange = async (newTheme: 'light' | 'dark' | 'system') => {
     setTheme(newTheme);
 
+    if (!persistPreference) {
+      return;
+    }
+
     try {
       const res = await updateUserPreferences({ theme: newTheme });
       if (!res.success) {
-        if (res.error !== 'Tidak terautentikasi') {
-          toast.error(res.error || dict.theme.saveFailed);
-        }
+        toast.error(res.error || dict.theme.saveFailed);
       }
     } catch (err) {
       console.error('Error updating theme preference:', err);
