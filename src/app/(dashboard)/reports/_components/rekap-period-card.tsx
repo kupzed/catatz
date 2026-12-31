@@ -65,10 +65,12 @@ function CardRow({
 
   return (
     <div className="flex items-center justify-between gap-3 py-1.5 text-xs sm:text-sm">
-      <span className="min-w-0 break-words text-muted-foreground">{label}</span>
+      <span className="w-1/2 shrink-0 break-words text-muted-foreground">
+        {label}
+      </span>
       <span
         className={cn(
-          "shrink-0 font-mono font-semibold text-right",
+          "min-w-0 flex-1 whitespace-nowrap font-mono font-semibold text-right",
           className,
         )}
       >
