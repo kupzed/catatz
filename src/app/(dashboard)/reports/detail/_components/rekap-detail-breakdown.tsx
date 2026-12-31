@@ -315,16 +315,16 @@ export function RekapDetailBreakdown({ detail }: RekapDetailBreakdownProps) {
               </div>
             </div>
 
-            <TabsList className="grid grid-cols-2 rounded-full p-1 bg-surface-strong h-10 w-full sm:w-56">
+            <TabsList className="grid h-10 w-full grid-cols-2 items-center gap-1 rounded-full bg-surface-strong p-1 sm:w-56">
               <TabsTrigger
                 value="kategori"
-                className="rounded-full text-xs font-semibold data-active:bg-card"
+                className="h-8 rounded-full px-3 text-xs font-semibold data-active:border-hairline data-active:bg-card"
               >
                 {dict.reports.realtime.categoryTab}
               </TabsTrigger>
               <TabsTrigger
                 value="judul"
-                className="rounded-full text-xs font-semibold data-active:bg-card"
+                className="h-8 rounded-full px-3 text-xs font-semibold data-active:border-hairline data-active:bg-card"
               >
                 {dict.reports.realtime.titleTab}
               </TabsTrigger>
@@ -350,15 +350,16 @@ export function RekapDetailBreakdown({ detail }: RekapDetailBreakdownProps) {
               </div>
 
               {/* Toggle Pengeluaran | Pemasukan */}
-              <div className="inline-flex rounded-full bg-surface-strong p-1">
+              <div className="grid h-10 w-full grid-cols-2 items-center gap-1 rounded-full bg-surface-strong p-1 sm:w-44">
                 <button
                   type="button"
                   onClick={() => setDonutType("expense")}
+                  aria-pressed={donutType === "expense"}
                   className={cn(
-                    "rounded-full px-3 py-1 text-xs font-semibold transition-colors",
+                    "inline-flex h-8 items-center justify-center rounded-full border px-3 text-xs font-semibold transition-colors",
                     donutType === "expense"
-                      ? "bg-card text-semantic-down border border-hairline"
-                      : "border border-transparent text-muted-foreground hover:text-foreground",
+                      ? "border-hairline bg-card text-semantic-down"
+                      : "border-transparent text-muted-foreground hover:text-foreground",
                   )}
                 >
                   {dict.reports.detail.expenseButton}
@@ -366,11 +367,12 @@ export function RekapDetailBreakdown({ detail }: RekapDetailBreakdownProps) {
                 <button
                   type="button"
                   onClick={() => setDonutType("income")}
+                  aria-pressed={donutType === "income"}
                   className={cn(
-                    "rounded-full px-3 py-1 text-xs font-semibold transition-colors",
+                    "inline-flex h-8 items-center justify-center rounded-full border px-3 text-xs font-semibold transition-colors",
                     donutType === "income"
-                      ? "bg-card text-semantic-up border border-hairline"
-                      : "border border-transparent text-muted-foreground hover:text-foreground",
+                      ? "border-hairline bg-card text-semantic-up"
+                      : "border-transparent text-muted-foreground hover:text-foreground",
                   )}
                 >
                   {dict.reports.detail.incomeButton}
