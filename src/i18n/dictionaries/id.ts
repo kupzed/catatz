@@ -947,6 +947,19 @@ const id: Dictionary = {
       transactionBreakdown: "Rincian Transaksi",
       breakdownCategoryDesc: "Berdasarkan kategori transaksi",
       breakdownTitleDesc: "Berdasarkan judul transaksi",
+      debtTab: "Hutang",
+      breakdownDebtDesc: "Mutasi hutang dan piutang pada periode ini",
+      debtMutationList: "Mutasi Hutang & Piutang",
+      debtMutationCount: "{count} mutasi pada periode ini",
+      debtNetCashFlow: "Arus Kas Bersih",
+      noDebtMutations:
+        "Belum ada mutasi hutang dan piutang pada periode ini.",
+      debtTypes: {
+        piutang_baru: "Piutang Baru",
+        hutang_baru: "Hutang Baru",
+        cicilan_piutang: "Cicilan Piutang",
+        cicilan_hutang: "Cicilan Hutang",
+      },
       chartPropCategory: "Grafik Proporsi Kategori",
       chartPropTitle: "Grafik Proporsi Judul",
       chartPropExpenseDesc:

@@ -99,7 +99,7 @@ Export data:
 - Rekap bulanan menghitung `income` dan `expense`; `transfer` dan `correction` tidak masuk selisih utama (D12).
 - Detail bulan menampilkan selisih pemasukan/pengeluaran, rata-rata harian, serta total selisih koreksi saldo dan hutang/piutang jika ada aktivitas pada bulan tersebut.
 - Koreksi saldo dan hutang/piutang tidak diselisihkan ke nominal utama pemasukan dikurangi pengeluaran.
-- Breakdown detail dapat dilihat berdasarkan kategori atau judul untuk transaksi `income` dan `expense`.
+- Breakdown detail dapat dilihat berdasarkan kategori, judul, atau mutasi hutang/piutang pada periode terpilih. Tab Hutang hanya menampilkan mutasi dalam rentang laporan yang sedang dibuka.
 - Detail hutang/piutang dihitung dari pokok baru dan mutasi cicilan pada rentang tanggal terpilih.
 - **Klasifikasi Mutasi Hutang/Piutang (D8)**:
   - `pinjaman` tambahan diperlakukan sebagai pokok baru: `memberi` menambah `piutang_baru` (kas keluar), `menerima` menambah `hutang_baru` (kas masuk).
@@ -157,9 +157,11 @@ Export data:
     - Jika defisit (`sisaSaldo < 0`), chart menampilkan penanda defisit disertai badge dan banner peringatan defisit berwarna `semantic-down`.
   - Kartu Rincian Breakdown Transaksi (`RekapDetailBreakdown`):
     - Visual Donut Chart proporsi (`RekapDonutChart`) di bagian atas dengan toggle pill "Pengeluaran" | "Pemasukan", menampilkan pembagian visual per kategori atau per judul secara dinamis.
-    - Tab segmented aksesibel "Kategori | Judul" (`TabsList rounded-full`).
+    - Tab segmented aksesibel "Kategori | Judul | Hutang" (`TabsList rounded-full`).
     - Tab Kategori menampilkan dua bagian: "Pengeluaran per Kategori" (`detail.kategori.expense`) dan "Pemasukan per Kategori" (`detail.kategori.income`).
     - Tab Judul menampilkan dua bagian (D10): "Pengeluaran per Judul" (`detail.judul.expense`) dan "Pemasukan per Judul" (`detail.judul.income`).
+    - Tab Hutang menampilkan seluruh mutasi hutang/piutang pada periode terpilih (`detail.hutang_piutang.items`, terbaru di atas) tanpa Donut Chart, berisi ringkasan jumlah mutasi dan arus kas bersih D8, badge jenis mutasi (`Piutang Baru`, `Hutang Baru`, `Cicilan Piutang`, `Cicilan Hutang`), tanggal, waktu, nama rekening, catatan, serta nominal bertanda `font-mono` (hijau untuk kas masuk, merah untuk kas keluar) berdasarkan `getHutangCashFlowBucketSign`. Menampilkan empty state bila periode tidak memiliki mutasi.
+    - Query detail rentang mengambil relasi `rekening:rekening_id(id, nama)` pada data hutang dan cicilan sehingga nama rekening tersedia di daftar mutasi.
     - Tiap baris menyajikan: ikon plate (`rounded-full`), label teks (`truncate`), total nominal (`font-mono`, semantic color hanya pada teks tanpa background button), persentase (`font-mono`), jumlah transaksi, dan batang proporsi `Progress`.
     - Interaksi drill-down: menekan baris membuka/menutup daftar transaksi (`aria-expanded`), dengan aturan satu baris terbuka per bagian ("single expanded row per section").
     - Daftar transaksi menampilkan judul/catatan, badge kategori/tipe, tanggal, waktu, nama rekening, catatan (`break-words`), dan nominal bertanda (`+`/`-`, `font-mono`).

@@ -915,6 +915,18 @@ export interface Dictionary {
       transactionBreakdown: string;
       breakdownCategoryDesc: string;
       breakdownTitleDesc: string;
+      debtTab: string;
+      breakdownDebtDesc: string;
+      debtMutationList: string;
+      debtMutationCount: string;
+      debtNetCashFlow: string;
+      noDebtMutations: string;
+      debtTypes: {
+        piutang_baru: string;
+        hutang_baru: string;
+        cicilan_piutang: string;
+        cicilan_hutang: string;
+      };
       chartPropCategory: string;
       chartPropTitle: string;
       chartPropExpenseDesc: string;
