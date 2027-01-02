@@ -947,6 +947,18 @@ const en: Dictionary = {
       transactionBreakdown: "Transaction Breakdown",
       breakdownCategoryDesc: "Based on transaction categories",
       breakdownTitleDesc: "Based on transaction titles",
+      debtTab: "Debts",
+      breakdownDebtDesc: "Debt and receivable movements in this period",
+      debtMutationList: "Debt & Receivable Movements",
+      debtMutationCount: "{count} movements in this period",
+      debtNetCashFlow: "Net Cash Flow",
+      noDebtMutations: "No debt or receivable movements in this period.",
+      debtTypes: {
+        piutang_baru: "New Receivable",
+        hutang_baru: "New Debt",
+        cicilan_piutang: "Receivable Repayment",
+        cicilan_hutang: "Debt Payment",
+      },
       chartPropCategory: "Category Proportion Chart",
       chartPropTitle: "Title Proportion Chart",
       chartPropExpenseDesc:

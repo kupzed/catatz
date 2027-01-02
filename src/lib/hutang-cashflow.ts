@@ -38,6 +38,12 @@ const BUCKET_SIGN: Record<HutangCashFlowBucket, 1 | -1> = {
   cicilan_hutang: -1,
 };
 
+export function getHutangCashFlowBucketSign(
+  bucket: HutangCashFlowBucket,
+): 1 | -1 {
+  return BUCKET_SIGN[bucket];
+}
+
 export function getHutangCashFlowAmount(
   tipe: string | null | undefined,
   jenis: string | null | undefined,
@@ -45,5 +51,5 @@ export function getHutangCashFlowAmount(
 ): number {
   const bucket = getHutangCashFlowBucket(tipe, jenis);
   if (!bucket) return 0;
-  return nominal * BUCKET_SIGN[bucket];
+  return nominal * getHutangCashFlowBucketSign(bucket);
 }

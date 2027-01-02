@@ -597,4 +597,93 @@ describe("RekapDetailBreakdown", () => {
     expect(screen.getByText("Belum ada data pengeluaran per kategori.")).toBeInTheDocument();
     expect(screen.getByText("Belum ada data pemasukan per kategori.")).toBeInTheDocument();
   });
+
+  it("switches to Hutang tab and renders all debt/receivable mutations with signed cash flow", () => {
+    const detailWithDebts: RekapDetailRange = {
+      ...mockDetailWithBreakdown,
+      hutang_piutang: {
+        piutang_baru: 300000,
+        hutang_baru: 500000,
+        cicilan_piutang: 200000,
+        cicilan_hutang: 100000,
+        piutang_aktif: 0,
+        hutang_aktif: 0,
+        count: 4,
+        items: [
+          {
+            id: "h-1",
+            jenis: "hutang_baru",
+            label: "Bank Pinjaman",
+            nominal: 500000,
+            tanggal: "2026-06-10",
+            waktu: "09:00",
+            catatan: "Pinjaman modal",
+            rekening: { id: "rek-1", nama: "BCA Utama" },
+          },
+          {
+            id: "h-2",
+            jenis: "piutang_baru",
+            label: "Teh Wida",
+            nominal: 300000,
+            tanggal: "2026-06-11",
+            waktu: "10:00",
+            catatan: null,
+            rekening: { id: "rek-1", nama: "BCA Utama" },
+          },
+          {
+            id: "h-3",
+            jenis: "cicilan_piutang",
+            label: "Teh Wida",
+            nominal: 200000,
+            tanggal: "2026-06-12",
+            waktu: null,
+            catatan: null,
+            rekening: null,
+          },
+          {
+            id: "h-4",
+            jenis: "cicilan_hutang",
+            label: "Bank Pinjaman",
+            nominal: 100000,
+            tanggal: "2026-06-13",
+            waktu: null,
+            catatan: null,
+            rekening: null,
+          },
+        ],
+      },
+    };
+
+    render(<RekapDetailBreakdown detail={detailWithDebts} />);
+
+    const hutangTab = screen.getByRole("tab", { name: "Hutang" });
+    fireEvent.mouseDown(hutangTab, { button: 0 });
+    fireEvent.click(hutangTab);
+
+    expect(hutangTab).toHaveAttribute("data-state", "active");
+    expect(screen.getByText("Mutasi Hutang & Piutang")).toBeInTheDocument();
+    expect(screen.getByText("4 mutasi pada periode ini")).toBeInTheDocument();
+    expect(screen.getByText("Hutang Baru")).toBeInTheDocument();
+    expect(screen.getByText("Piutang Baru")).toBeInTheDocument();
+    expect(screen.getByText("Cicilan Piutang")).toBeInTheDocument();
+    expect(screen.getByText("Cicilan Hutang")).toBeInTheDocument();
+    expect(screen.getByText("+Rp 500.000")).toBeInTheDocument();
+    expect(screen.getByText("-Rp 300.000")).toBeInTheDocument();
+    expect(screen.getByText("+Rp 200.000")).toBeInTheDocument();
+    expect(screen.getByText("-Rp 100.000")).toBeInTheDocument();
+    expect(screen.getByText("+Rp 300.000")).toBeInTheDocument();
+    expect(screen.getByText(/Pinjaman modal/)).toBeInTheDocument();
+  });
+
+  it("shows empty state in Hutang tab when there are no mutations in the period", () => {
+    render(<RekapDetailBreakdown detail={mockDetailBase} />);
+
+    const hutangTab = screen.getByRole("tab", { name: "Hutang" });
+    fireEvent.mouseDown(hutangTab, { button: 0 });
+    fireEvent.click(hutangTab);
+
+    expect(
+      screen.getByText("Belum ada mutasi hutang dan piutang pada periode ini."),
+    ).toBeInTheDocument();
+  });
 });
