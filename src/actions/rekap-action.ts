@@ -124,6 +124,10 @@ export type RekapHutangPiutangItem = {
   tanggal: string;
   waktu: string | null;
   catatan: string | null;
+  rekening?: {
+    id: string;
+    nama: string;
+  } | null;
 };
 
 export type RekapHutangPiutang = {
@@ -208,6 +212,10 @@ type HutangRow = {
   waktu: string | null;
   status: string;
   catatan: string | null;
+  rekening: {
+    id: string;
+    nama: string;
+  } | null;
 };
 
 type CicilanRow = {
@@ -222,6 +230,10 @@ type CicilanRow = {
     id: string;
     nama_entitas: string;
     tipe: TipeHutang;
+  } | null;
+  rekening: {
+    id: string;
+    nama: string;
   } | null;
 };
 
@@ -388,6 +400,7 @@ function buildHutangPiutang(
     tanggal: item.tanggal_mulai,
     waktu: item.waktu,
     catatan: item.catatan,
+    rekening: item.rekening ?? null,
   }));
   const cicilanItems = cicilan.map<RekapHutangPiutangItem>((item) => {
     const tipe = item.hutang?.tipe ?? item.tipe_hutang_snapshot;
@@ -403,6 +416,7 @@ function buildHutangPiutang(
       tanggal: item.tanggal,
       waktu: item.waktu,
       catatan: item.catatan,
+      rekening: item.rekening ?? null,
     };
   });
 
@@ -540,7 +554,7 @@ export async function getRekapDetailByRange(
       fetchAllRows<HutangRow>(
         supabase
           .from('hutang')
-          .select('id, tipe, nama_entitas, total_pinjaman, sisa_tagihan, tanggal_mulai, waktu, status, catatan')
+          .select('id, tipe, nama_entitas, total_pinjaman, sisa_tagihan, tanggal_mulai, waktu, status, catatan, rekening:rekening_id(id, nama)')
           .gte('tanggal_mulai', startDate)
           .lte('tanggal_mulai', endDate)
           .order('tanggal_mulai', { ascending: false }),
@@ -556,7 +570,8 @@ export async function getRekapDetailByRange(
             catatan,
             tipe_hutang_snapshot,
             jenis_transaksi,
-            hutang:hutang_id(id, nama_entitas, tipe)
+            hutang:hutang_id(id, nama_entitas, tipe),
+            rekening:rekening_id(id, nama)
           `)
           .gte('tanggal', startDate)
           .lte('tanggal', endDate)

@@ -1,13 +1,15 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ChevronDown, ReceiptText, Tags, Type } from "lucide-react";
+import { ChevronDown, HandCoins, ReceiptText, Tags, Type } from "lucide-react";
 import type {
   RekapBreakdownItem,
   RekapDetailRange,
   RekapDetailTransaksi,
+  RekapHutangPiutangItem,
 } from "@/actions/rekap-action";
 import { TIPE_CONFIG } from "@/constants/transaksi";
+import { getHutangCashFlowBucketSign } from "@/lib/hutang-cashflow";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -17,7 +19,7 @@ import { useSystemPreferences } from "@/providers/system-preference-provider";
 import { useTranslation } from "@/i18n/use-translation";
 import { RekapDonutChart } from "@/app/(dashboard)/reports/_components/rekap-charts";
 
-export type BreakdownMode = "kategori" | "judul";
+export type BreakdownMode = "kategori" | "judul" | "hutang";
 
 const PALETTE = [
   "#0052ff",
@@ -245,6 +247,148 @@ function BreakdownRows({
   );
 }
 
+function formatSignedRupiah(
+  value: number,
+  formatter: (val: number) => string,
+): string {
+  if (value === 0) return formatter(0);
+  return `${value > 0 ? "+" : "-"}${formatter(Math.abs(value))}`;
+}
+
+function cashFlowColor(value: number): string {
+  if (value > 0) return "text-semantic-up";
+  if (value < 0) return "text-semantic-down";
+  return "text-muted-foreground";
+}
+
+function DebtCashFlowList({ detail }: { detail: RekapDetailRange }) {
+  const { formatRupiah, formatTanggal, formatWaktu } = useSystemPreferences();
+  const { dict } = useTranslation();
+  const items = detail.hutang_piutang.items;
+  const netCashFlow = items.reduce((sum, item) => {
+    const sign = getHutangCashFlowBucketSign(item.jenis);
+    return sum + Number(item.nominal) * sign;
+  }, 0);
+
+  if (items.length === 0) {
+    return (
+      <div className="flex flex-col items-center justify-center rounded-input border border-dashed border-hairline px-5 py-10 text-center">
+        <span className="flex size-10 items-center justify-center rounded-full bg-surface-strong text-muted-foreground">
+          <HandCoins className="size-5" />
+        </span>
+        <p className="mt-3 text-sm text-muted-foreground">
+          {dict.reports.detail.noDebtMutations}
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-col gap-3 rounded-input border border-hairline bg-surface-soft/50 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+        <div className="flex items-center gap-3">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-strong text-primary">
+            <HandCoins className="size-5" />
+          </span>
+          <div>
+            <p className="text-sm font-semibold text-foreground">
+              {dict.reports.detail.debtMutationList}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {dict.reports.detail.debtMutationCount.replace(
+                "{count}",
+                String(items.length),
+              )}
+            </p>
+          </div>
+        </div>
+        <div className="sm:text-right">
+          <p className="text-xs text-muted-foreground">
+            {dict.reports.detail.debtNetCashFlow}
+          </p>
+          <p
+            className={cn(
+              "font-mono text-base font-semibold sm:text-lg",
+              cashFlowColor(netCashFlow),
+            )}
+          >
+            {formatSignedRupiah(netCashFlow, formatRupiah)}
+          </p>
+        </div>
+      </div>
+
+      <div className="overflow-hidden rounded-input border border-hairline bg-card">
+        {items.map((item: RekapHutangPiutangItem, index) => {
+          const sign = getHutangCashFlowBucketSign(item.jenis);
+          const amount = Number(item.nominal) * sign;
+          const waktuLabel = formatWaktu(item.waktu);
+
+          return (
+            <div
+              key={item.id}
+              className={cn(
+                "flex flex-col gap-2.5 p-3 transition-colors hover:bg-surface-soft sm:flex-row sm:items-center sm:justify-between sm:p-4",
+                index > 0 && "border-t border-hairline",
+              )}
+            >
+              <div className="flex min-w-0 flex-1 items-start gap-3 sm:items-center">
+                <div
+                  className={cn(
+                    "flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-strong",
+                    cashFlowColor(amount),
+                  )}
+                >
+                  <HandCoins className="size-4" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                    <p className="break-words text-sm font-semibold text-foreground">
+                      {item.label}
+                    </p>
+                    <Badge
+                      variant="secondary"
+                      className={cn(
+                        "shrink-0 rounded-full border-0 bg-surface-strong px-2 py-0.5 text-xs font-normal",
+                        cashFlowColor(amount),
+                      )}
+                    >
+                      {dict.reports.detail.debtTypes[item.jenis]}
+                    </Badge>
+                  </div>
+                  <div className="mt-1 flex min-w-0 flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                    <span className="shrink-0">
+                      {formatTanggal(item.tanggal, "d MMM yyyy")}
+                    </span>
+                    {waktuLabel && (
+                      <span className="shrink-0">• {waktuLabel}</span>
+                    )}
+                    {item.rekening && (
+                      <span className="shrink-0">• {item.rekening.nama}</span>
+                    )}
+                    {item.catatan && (
+                      <span className="min-w-0 break-words text-muted-foreground/85">
+                        • {item.catatan}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+              <p
+                className={cn(
+                  "shrink-0 pl-12 font-mono text-sm font-semibold sm:pl-0 sm:text-right",
+                  cashFlowColor(amount),
+                )}
+              >
+                {formatSignedRupiah(amount, formatRupiah)}
+              </p>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 export function RekapDetailBreakdown({ detail }: RekapDetailBreakdownProps) {
   const { dict } = useTranslation();
   const [mode, setMode] = useState<BreakdownMode>("kategori");
@@ -268,6 +412,8 @@ export function RekapDetailBreakdown({ detail }: RekapDetailBreakdownProps) {
   };
 
   const activeDonutItems = useMemo(() => {
+    if (mode === "hutang") return [];
+
     const source =
       mode === "kategori"
         ? donutType === "expense"
@@ -290,6 +436,13 @@ export function RekapDetailBreakdown({ detail }: RekapDetailBreakdownProps) {
   const activeDonutTotal =
     donutType === "expense" ? detail.total_expense : detail.total_income;
 
+  const modeDescription =
+    mode === "kategori"
+      ? dict.reports.detail.breakdownCategoryDesc
+      : mode === "judul"
+        ? dict.reports.detail.breakdownTitleDesc
+        : dict.reports.detail.breakdownDebtDesc;
+
   return (
     <Card className="rounded-card border border-hairline bg-card">
       <Tabs value={mode} onValueChange={handleModeChange} className="w-full">
@@ -299,8 +452,10 @@ export function RekapDetailBreakdown({ detail }: RekapDetailBreakdownProps) {
               <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-strong text-primary">
                 {mode === "kategori" ? (
                   <Tags className="size-5" />
-                ) : (
+                ) : mode === "judul" ? (
                   <Type className="size-5" />
+                ) : (
+                  <HandCoins className="size-5" />
                 )}
               </span>
               <div>
@@ -308,14 +463,12 @@ export function RekapDetailBreakdown({ detail }: RekapDetailBreakdownProps) {
                   {dict.reports.detail.transactionBreakdown}
                 </CardTitle>
                 <p className="text-xs sm:text-sm text-muted-foreground">
-                  {mode === "kategori"
-                    ? dict.reports.detail.breakdownCategoryDesc
-                    : dict.reports.detail.breakdownTitleDesc}
+                  {modeDescription}
                 </p>
               </div>
             </div>
 
-            <TabsList className="grid h-10 w-full grid-cols-2 items-center gap-1 rounded-full bg-surface-strong p-1 sm:w-56">
+            <TabsList className="grid h-10 w-full grid-cols-3 items-center gap-1 rounded-full bg-surface-strong p-1 sm:w-80">
               <TabsTrigger
                 value="kategori"
                 className="h-8 rounded-full px-3 text-xs font-semibold data-active:border-hairline data-active:bg-card"
@@ -328,12 +481,19 @@ export function RekapDetailBreakdown({ detail }: RekapDetailBreakdownProps) {
               >
                 {dict.reports.realtime.titleTab}
               </TabsTrigger>
+              <TabsTrigger
+                value="hutang"
+                className="h-8 rounded-full px-3 text-xs font-semibold data-active:border-hairline data-active:bg-card"
+              >
+                {dict.reports.detail.debtTab}
+              </TabsTrigger>
             </TabsList>
           </div>
         </CardHeader>
 
         <CardContent className="p-6 pt-4 space-y-6">
           {/* Visual Donut Chart seperti di Realtime */}
+          {mode !== "hutang" && (
           <div className="rounded-input border border-hairline bg-surface-soft/50 p-5 sm:p-6">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-4">
               <div>
@@ -401,6 +561,7 @@ export function RekapDetailBreakdown({ detail }: RekapDetailBreakdownProps) {
               </div>
             )}
           </div>
+          )}
 
           <TabsContent value="kategori" className="m-0 space-y-6">
             <div className="grid gap-8 lg:grid-cols-2">
@@ -438,6 +599,10 @@ export function RekapDetailBreakdown({ detail }: RekapDetailBreakdownProps) {
                 onToggle={handleToggleIncome}
               />
             </div>
+          </TabsContent>
+
+          <TabsContent value="hutang" className="m-0">
+            <DebtCashFlowList detail={detail} />
           </TabsContent>
         </CardContent>
       </Tabs>
